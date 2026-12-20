@@ -10,6 +10,7 @@ Plano de leitura da Bíblia em ordem cronológica em um ano, para usar no celula
 - Leituras paralelas (Evangelhos, Reis/Crônicas, Salmos de Davi) e complementares (criação, profecias e cumprimento).
 - Leituras para as datas do ano (Advento, Natal, Páscoa, Pentecostes, festas bíblicas).
 - Texto bíblico dentro do app, em 4 versões guardadas no aparelho para ler sem internet.
+- **Importar versão:** carregue um arquivo de Bíblia seu (JSON ou XML Zefania/OSIS); o texto fica só no aparelho, em IndexedDB, e nunca é enviado.
 - Modo diurno/noturno, tamanho da letra, funciona sem internet.
 
 O progresso fica salvo no próprio aparelho (use *Copiar backup* / *Restaurar* em Ajustes para levar a outro).

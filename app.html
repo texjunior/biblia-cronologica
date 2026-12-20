@@ -235,9 +235,9 @@ h2.sec{font-size:1.5rem}
 .rdbar .rdwrap:first-child{display:flex;align-items:center;gap:10px}
 .rdbar h2{flex:1;font-size:clamp(1.15rem,3.5vw,1.5rem);text-align:center}
 .rdbar .aa{color:var(--ink);border-color:var(--line);background:var(--surface2)}
-.rdver{margin:8px 0 0;grid-template-columns:repeat(4,minmax(0,1fr))}
+.rdver{margin:8px 0 0;display:flex;overflow-x:auto;scrollbar-width:none}
 .rdvname{font-size:.78rem;color:var(--mute);text-align:center;margin-top:4px}
-.rdver button{font-size:.8rem;min-height:38px;padding:0 4px}
+.rdver button{flex:1 0 auto;font-size:.8rem;min-height:38px;padding:0 12px;white-space:nowrap}
 .rdbody{flex:1;overflow:auto;-webkit-overflow-scrolling:touch;padding:18px 0 calc(28px + env(safe-area-inset-bottom))}
 .rdtext{font:1.15rem/1.85 Literata,Georgia,serif;color:var(--ink)}
 .rdch{font-size:1.45rem;margin:18px 0 10px;color:var(--pri-text)}
@@ -248,6 +248,13 @@ h2.sec{font-size:1.5rem}
 .rdfoot{margin-top:26px;padding-top:6px;border-top:1px solid var(--line)}
 .rdnav{justify-content:space-between;margin-top:10px}
 .okc{color:var(--pri-text);font-weight:600}
+.warnt{color:var(--acc);font-weight:600}
+.vrow{display:flex;align-items:flex-start;gap:10px}
+.vchk{display:flex!important;gap:12px;align-items:flex-start;flex:1;font-weight:400!important;cursor:pointer}
+.vchk input{width:22px!important;height:22px;min-height:0!important;margin-top:2px;flex:none;accent-color:var(--pri)}
+.filel{display:inline-flex!important;align-items:center;gap:8px}
+.filel input{font-size:.9rem!important;background:none!important;border:0!important;padding:6px 0!important}
+.imp{display:grid;gap:8px;margin-top:10px}.imp p{margin:0}
 .txl{list-style:none;padding:0;margin:8px 0;display:grid;gap:8px}
 .txl li{background:var(--surface2);border-radius:12px;padding:10px 12px;font-weight:400}
 button.read{cursor:pointer}
@@ -366,9 +373,15 @@ details.fold>summary:hover::after{border-color:var(--pri)}
    </label>
    <div>
     <strong>Bíblias para ler no app</strong>
-    <p class="hint">O botão “Ler” abre o texto aqui mesmo. No app instalado, as quatro versões ficam guardadas no aparelho e funcionam sem internet. Você troca de versão no alto da tela de leitura.</p>
+    <p class="hint">O botão “Ler” abre o texto aqui mesmo, sem internet no app instalado. Desmarque as versões que você não quer ver nas abas da tela de leitura.</p>
     <ul class="txl" id="txstat"></ul>
-    <div class="btns"><button class="pill" id="txget">Guardar no aparelho agora</button></div>
+    <div class="btns"><button class="pill" id="txget">Guardar versões do app no aparelho</button></div>
+   </div>
+   <div>
+    <strong>Importar versão</strong>
+    <p class="hint">Escolha um arquivo de Bíblia que você tenha (JSON ou XML, nos formatos mais comuns). O texto fica guardado só neste aparelho, não é enviado a lugar nenhum e não sincroniza: em outro aparelho, importe de novo. Use apenas arquivos que você tem direito de usar.</p>
+    <label class="filel">Escolher arquivo<input type="file" id="impf" accept=".json,.xml,.txt,application/json,text/xml"></label>
+    <div id="impv"></div>
    </div>
    <label>Outras versões (bible.com, precisa de internet)
     <select id="ver"></select>
@@ -830,11 +843,12 @@ const TXV = [
  {k:"nbv",s:"Nova Viva",n:"Nova Bíblia Viva",d:"Linguagem bem fácil e corrente",lic:"Biblica® Open Nova Bíblia Viva 2007 © 2007, 2010 Biblica, Inc. Licença Creative Commons Atribuição-CompartilhaIgual 4.0."}
 ];
 const TXCACHE = "biblia-textos-v1";
-const txKey = ()=>TXV.some(v=>v.k===S.cfg.tv)?S.cfg.tv:"blivre";
+const txKey = ()=>{ const v=visV(); return v.some(x=>x.k===S.cfg.tv)?S.cfg.tv:v[0].k; };
 const txUrl = (k,b)=>new URL("biblia/"+k+"/"+b+".json",location.href).href;
 const TXMEM = {};
 async function getBook(k,b){
  const id=k+"/"+b; if(TXMEM[id]) return TXMEM[id];
+ if(k.startsWith("imp-")){ const d=await idbGet(id); if(!d) throw new Error("livro ausente"); return TXMEM[id]=d; }
  let r=null;
  try{ if("caches" in self) r=await caches.match(txUrl(k,b)); }catch(e){}
  if(!r) r=await fetch(txUrl(k,b));
@@ -851,10 +865,10 @@ function closeReader(){ if(rdPushed){ rdPushed=false; history.back(); } else { R
 function rdHide(){ $("rd").hidden=true; document.body.style.overflow=""; }
 async function rdShow(){
  if(!RD){ location.replace("#hoje"); return; }
- const [b,c1,c2,v1,v2]=RD.r, k=txKey(), ver=TXV.find(v=>v.k===k);
+ const [b,c1,c2,v1,v2]=RD.r, k=txKey(), ver=allV().find(v=>v.k===k);
  $("rd").hidden=false; document.body.style.overflow="hidden";
  $("rdtitle").textContent=rTxt(RD.r);
- $("rdver").innerHTML=TXV.map(v=>`<button data-tv="${v.k}" aria-pressed="${v.k===k}" title="${esc(v.n)}">${esc(v.s)}</button>`).join("");
+ $("rdver").innerHTML=visV().map(v=>`<button data-tv="${v.k}" aria-pressed="${v.k===k}" title="${esc(v.n)}">${esc(v.s)}</button>`).join("");
  $("rdvname").textContent=ver.n+" · "+ver.d;
  $("rdlic").textContent=ver.lic;
  $("rdext").href=linkR(RD.r);
@@ -869,6 +883,7 @@ async function rdShow(){
   }
   $("rdtext").innerHTML=h;
  }catch(e){
+  if(k.startsWith("imp-")){ $("rdtext").innerHTML=`<p>Este livro não veio no arquivo importado. Escolha outra versão nas abas acima.</p>`; return; }
   $("rdtext").innerHTML=`<p>Não foi possível carregar o texto agora${navigator.onLine===false?" (sem internet e esta versão ainda não foi guardada no aparelho)":""}.</p><p><a class="chip" href="${linkR(RD.r)}" target="_blank" rel="noopener">Abrir no bible.com ↗</a></p>`;
  }
 }
@@ -894,15 +909,132 @@ $("rd").addEventListener("click",e=>{
 });
 document.addEventListener("keydown",e=>{ if(e.key==="Escape"&&!$("rd").hidden) closeReader(); });
 
+// ---- versões importadas pelo usuário (ficam só neste aparelho, em IndexedDB)
+let IMP=[], HIDE=[];
+try{ IMP=JSON.parse(localStorage.getItem("biblia-crono-imp")||"[]"); HIDE=JSON.parse(localStorage.getItem("biblia-crono-hide")||"[]"); }catch(e){}
+const saveImp=()=>{ try{ localStorage.setItem("biblia-crono-imp",JSON.stringify(IMP)); localStorage.setItem("biblia-crono-hide",JSON.stringify(HIDE)); }catch(e){} };
+const allV=()=>[...IMP.map(v=>({...v,d:"Importada por você · guardada só neste aparelho",lic:"Versão importada por você a partir de um arquivo seu. O texto fica guardado só neste aparelho e não é enviado a lugar nenhum."})),...TXV];
+const visV=()=>{ const v=allV().filter(x=>!HIDE.includes(x.k)); return v.length?v:allV(); };
+function idb(){ return new Promise((ok,no)=>{ const r=indexedDB.open("biblia-crono",1); r.onupgradeneeded=()=>r.result.createObjectStore("books"); r.onsuccess=()=>ok(r.result); r.onerror=()=>no(r.error); }); }
+async function idbDo(mode,fn){ const db=await idb(); return new Promise((ok,no)=>{ const tx=db.transaction("books",mode), st=tx.objectStore("books"); let res; const q=fn(st); if(q) q.onsuccess=()=>res=q.result; tx.oncomplete=()=>ok(res); tx.onerror=()=>no(tx.error); tx.onabort=()=>no(tx.error); }); }
+const idbGet=key=>idbDo("readonly",st=>st.get(key));
+
+// reconhecimento de livros: posição, número, código USFM/OSIS, sigla ou nome em português
+const OSIS="Gen Exod Lev Num Deut Josh Judg Ruth 1Sam 2Sam 1Kgs 2Kgs 1Chr 2Chr Ezra Neh Esth Job Ps Prov Eccl Song Isa Jer Lam Ezek Dan Hos Joel Amos Obad Jonah Mic Nah Hab Zeph Hag Zech Mal Matt Mark Luke John Acts Rom 1Cor 2Cor Gal Eph Phil Col 1Thess 2Thess 1Tim 2Tim Titus Phlm Heb Jas 1Pet 2Pet 1John 2John 3John Jude Rev".split(" ");
+const BKEY={};
+B.forEach((b,i)=>{ [b[2],OSIS[i],b[1],b[0]].forEach(x=>{ BKEY[String(x).toLowerCase()]=i; BKEY[norm(x).replace(/\s/g,"")]=i; }); });
+Object.assign(BKEY,{"atos":43,"job":17,"jó":17,"jo":42,"ex":1,"ps":18,"sl":18,"ct":21,"cnt":21,"cantares":21,"canticos":21,"jd":64,"fm":56,"tt":55,"ob":30,"apoc":65});
+function bookIdx(item,pos,len){
+ for(const f of ["usfm","code","osis","id","abbrev","abbreviation","abrev","sigla","name","nome","book_name","livro"]){ const v=item&&item[f]; if(typeof v==="string"){ const raw=v.trim().toLowerCase(); if(raw in BKEY) return BKEY[raw]; const n=norm(v).replace(/\s/g,""); if(n in BKEY) return BKEY[n]; } }
+ for(const f of ["bnumber","book","id","number","book_id","booknumber"]){ const v=+(item&&item[f]); if(Number.isInteger(v)&&v>=1&&v<=66&&len===66) return v-1; }
+ return len===66?pos:-1;
+}
+const clean=t=>String(t??"").replace(/<[^>]+>/g,"").replace(/\s+/g," ").trim();
+function verseList(ch){
+ if(Array.isArray(ch)){ if(ch.every(x=>typeof x==="string")) return ch.map(clean);
+  const out=[]; ch.forEach((x,i)=>{ const n=+(x.number??x.verse??x.v??x.vnumber??(i+1)); out[n-1]=clean(x.text??x.t??x.texto??x.content??""); }); return Array.from(out,x=>x||""); }
+ if(ch&&typeof ch==="object"){ const vs=ch.verses??ch.versiculos??ch.vers; if(vs) return verseList(vs);
+  const ks=Object.keys(ch).filter(k=>/^\d+$/.test(k)); const out=[]; ks.forEach(k=>out[+k-1]=clean(ch[k])); return Array.from(out,x=>x||""); }
+ return [];
+}
+function chapterList(item){
+ let chs=item.chapters??item.capitulos??item.chapter??item.c;
+ if(chs&&!Array.isArray(chs)&&typeof chs==="object"){ const ks=Object.keys(chs).filter(k=>/^\d+$/.test(k)).sort((a,b)=>a-b); chs=ks.map(k=>chs[k]); }
+ if(!Array.isArray(chs)) return null;
+ const out=[]; chs.forEach((c,i)=>{ const n=+((c&&!Array.isArray(c)&&(c.number??c.chapter??c.cnumber))||(i+1)); out[n-1]=verseList(c); });
+ return Array.from(out,x=>x||[]);
+}
+function parseJSON(obj){
+ let list=Array.isArray(obj)?obj:null;
+ if(!list&&obj&&typeof obj==="object"){ for(const k of ["books","livros","Books","bible","biblia","verses","versiculos"]) if(Array.isArray(obj[k])){ list=obj[k]; break; }
+  if(!list) for(const v of Object.values(obj)) if(Array.isArray(v)&&v.length>=27){ list=v; break; } }
+ if(!list) throw new Error("estrutura");
+ const books=Array.from({length:66},()=>null);
+ const f=list[0]||{};
+ if(("chapter" in f||"capitulo" in f)&&("verse" in f||"versiculo" in f)){ // lista plana de versículos
+  list.forEach(x=>{ const bi=typeof x.book==="number"||/^\d+$/.test(x.book)?(+x.book-1):bookIdx({name:x.book??x.book_name??x.livro},0,0); if(bi<0||bi>65) return;
+   const c=+(x.chapter??x.capitulo), v=+(x.verse??x.versiculo); (books[bi]=books[bi]||[]); (books[bi][c-1]=books[bi][c-1]||[])[v-1]=clean(x.text??x.texto); });
+  return books.map(b=>b&&Array.from(b,ch=>Array.from(ch||[],x=>x||"")));
+ }
+ list.forEach((item,i)=>{ const bi=bookIdx(item,i,list.length); if(bi<0) return; const chs=chapterList(item); if(chs) books[bi]=chs; });
+ return books;
+}
+function parseXML(txt){
+ const doc=new DOMParser().parseFromString(txt,"application/xml");
+ if(doc.querySelector("parsererror")) throw new Error("xml");
+ const books=Array.from({length:66},()=>null);
+ const zb=[...doc.getElementsByTagName("BIBLEBOOK"),...doc.getElementsByTagName("biblebook")];
+ if(zb.length){ zb.forEach((bk,i)=>{ const bi=bookIdx({bnumber:bk.getAttribute("bnumber"),name:bk.getAttribute("bname")||bk.getAttribute("bsname")},i,zb.length); if(bi<0||bi>65) return;
+   const chs=[]; [...bk.children].filter(e=>/^chapter$/i.test(e.tagName)).forEach((c,ci)=>{ const cn=+(c.getAttribute("cnumber")||ci+1), vs=[]; [...c.children].filter(e=>/^vers$/i.test(e.tagName)).forEach((v,vi)=>{ vs[+(v.getAttribute("vnumber")||vi+1)-1]=clean(v.textContent); }); chs[cn-1]=Array.from(vs,x=>x||""); });
+   books[bi]=Array.from(chs,x=>x||[]); }); return books; }
+ const ov=doc.querySelectorAll("verse[osisID]");
+ if(ov.length){ ov.forEach(v=>{ const [b,c,n]=v.getAttribute("osisID").split(" ")[0].split("."); const bi=OSIS.indexOf(b); if(bi<0) return; (books[bi]=books[bi]||[]); (books[bi][+c-1]=books[bi][+c-1]||[])[+n-1]=clean(v.textContent); });
+  return books.map(b=>b&&Array.from(b,ch=>Array.from(ch||[],x=>x||""))); }
+ throw new Error("formato");
+}
+const KNOWN={NVI:"Nova Versão Internacional",NVT:"Nova Versão Transformadora",ARA:"Almeida Revista e Atualizada",ARC:"Almeida Revista e Corrigida",ACF:"Almeida Corrigida Fiel",NAA:"Nova Almeida Atualizada",NTLH:"Nova Tradução na Linguagem de Hoje",AS21:"Almeida Século 21",A21:"Almeida Século 21",KJA:"King James Atualizada",KJF:"King James Fiel",NBV:"Nova Bíblia Viva",TB:"Tradução Brasileira",AA:"Almeida Revisada Imprensa Bíblica",NVI2011:"Nova Versão Internacional",OL:"O Livro",VFL:"Versão Fácil de Ler"};
+let PEND=null;
+async function readImport(file){
+ const msg=$("impv"); msg.innerHTML=`<p class="hint">Lendo o arquivo…</p>`; PEND=null;
+ try{
+  const txt=await file.text(); let books, meta={};
+  if(/^\s*</.test(txt)) books=parseXML(txt);
+  else { const o=JSON.parse(txt.replace(/^\uFEFF/,"")); books=parseJSON(o); if(o&&!Array.isArray(o)) meta={s:o.abbreviation||o.abbrev||o.version||o.sigla,n:o.name||o.nome||o.title}; }
+  const nb=books.filter(Boolean).length, nv=books.reduce((a,b)=>a+(b?b.reduce((x,c)=>x+c.filter(Boolean).length,0):0),0);
+  if(nb<1||nv<100) throw new Error("vazio");
+  const guess=String(meta.s||file.name.replace(/\.[^.]+$/,"")).replace(/[^\wÀ-ú]/g,"").toUpperCase().slice(0,10)||"Importada";
+  PEND={books,nb,nv};
+  const s1=books[0]?.[0]?.[0]||"", s2=books[42]?.[2]?.[15]||"";
+  msg.innerHTML=`<div class="imp"><p class="okc">Encontrei ${nb} de 66 livros e ${nv.toLocaleString("pt-BR")} versículos.</p>`+
+   (s1?`<p class="hint">Gênesis 1.1: “${esc(s1.slice(0,120))}”</p>`:"")+(s2?`<p class="hint">João 3.16: “${esc(s2.slice(0,140))}”</p>`:"")+
+   (nb<66?`<p class="hint">Atenção: faltam livros; eles vão aparecer como indisponíveis nesta versão.</p>`:"")+
+   `<label>Sigla (aparece na aba)<input id="imps" maxlength="12" value="${esc(guess)}"></label><label>Nome<input id="impn" maxlength="60" value="${esc(meta.n||KNOWN[guess]||guess)}"></label>`+
+   `<div class="btns"><button class="pill" id="impsave">Salvar no aparelho</button><button class="pill" id="impcancel">Cancelar</button></div></div>`;
+ }catch(e){ msg.innerHTML=`<p class="warnt">Não reconheci este arquivo. O app aceita Bíblias em JSON (os formatos mais comuns no GitHub) e em XML (Zefania ou OSIS).</p>`; }
+}
+async function saveImport(){
+ if(!PEND) return; const s=$("imps").value.trim()||"Importada", n=$("impn").value.trim()||s;
+ const k="imp-"+(norm(s).replace(/[^a-z0-9]/g,"")||"v")+"-"+Date.now().toString(36);
+ $("impv").innerHTML=`<p class="hint">Guardando…</p>`;
+ try{
+  await idbDo("readwrite",st=>{ PEND.books.forEach((bk,i)=>{ if(bk) st.put(bk,k+"/"+i); }); });
+  try{ await navigator.storage?.persist?.(); }catch(e){}
+  IMP.push({k,s,n,nb:PEND.nb,nv:PEND.nv}); saveImp(); PEND=null; $("impf").value="";
+  $("impv").innerHTML=`<p class="okc">${esc(n)} foi guardada neste aparelho. Ela já aparece como aba na tela de leitura.</p>`;
+  setCfg("tv",k); txStatus(false);
+ }catch(e){ $("impv").innerHTML=`<p class="warnt">Este navegador não permitiu guardar o texto aqui (pode estar em modo anônimo ou sem espaço). No app instalado costuma funcionar.</p>`; }
+}
+async function delImport(k){
+ try{ await idbDo("readwrite",st=>{ for(let i=0;i<66;i++) st.delete(k+"/"+i); }); }catch(e){}
+ IMP=IMP.filter(v=>v.k!==k); HIDE=HIDE.filter(x=>x!==k); saveImp(); Object.keys(TXMEM).forEach(id=>{ if(id.startsWith(k+"/")) delete TXMEM[id]; }); txStatus(false);
+}
+$("impf").onchange=e=>{ const f=e.target.files[0]; if(f) readImport(f); };
+$("impv").addEventListener("click",e=>{ if(e.target.id==="impsave") saveImport(); if(e.target.id==="impcancel"){ PEND=null; $("impf").value=""; $("impv").innerHTML=""; } });
+let delArm=null;
+$("txstat").addEventListener("click",e=>{
+ const d=e.target.closest("[data-impdel]"); if(d){ const k=d.dataset.impdel; if(delArm!==k){ delArm=k; d.textContent="Toque de novo para apagar"; setTimeout(()=>{ if(delArm===k){ delArm=null; txStatus(false); } },4000); return; } delArm=null; delImport(k); }
+});
+$("txstat").addEventListener("change",e=>{
+ const c=e.target.closest("[data-vis]"); if(!c) return; const k=c.dataset.vis;
+ HIDE=c.checked?HIDE.filter(x=>x!==k):[...new Set([...HIDE,k])];
+ if(allV().every(v=>HIDE.includes(v.k))){ HIDE=HIDE.filter(x=>x!==k); c.checked=true; }
+ saveImp();
+});
+
 // ---- versões guardadas no aparelho
 let txBusy=false;
+function verRows(have){
+ const row=(v,st,extra)=>`<li class="vrow"><label class="vchk"><input type="checkbox" data-vis="${esc(v.k)}"${HIDE.includes(v.k)?"":" checked"}><span><b>${esc(v.n)}</b> <span class="hint">(${esc(v.s)})</span><br><span class="hint">${esc(v.d)}</span><br>${st}</span></label>${extra||""}</li>`;
+ return IMP.map(v=>row({...v,d:"Importada por você"},`<span class="okc">${v.nb} livros · ${Number(v.nv).toLocaleString("pt-BR")} versículos · só neste aparelho</span>`,`<button class="mini warn" data-impdel="${esc(v.k)}">Apagar</button>`)).join("")+
+  TXV.map(v=>row(v,!have?`<span class="hint">Lida pela internet</span>`:`<span class="${have[v.k]===66?"okc":"hint"}">${have[v.k]===66?"Guardada no aparelho ✓":have[v.k]+" de 66 livros guardados"}</span>`)).join("");
+}
 async function txStatus(download){
  const el=$("txstat");
- if(!("caches" in self)){ el.innerHTML=TXV.map(v=>`<li><b>${esc(v.n)}</b> · lida pela internet</li>`).join(""); return; }
- let c; try{ c=await caches.open(TXCACHE); }catch(e){ el.innerHTML=`<li>Este navegador não permite guardar os textos aqui; eles são lidos pela internet.</li>`; return; }
+ if(!("caches" in self)){ el.innerHTML=verRows(null); return; }
+ let c; try{ c=await caches.open(TXCACHE); }catch(e){ el.innerHTML=verRows(null); return; }
  const have={}, miss=[];
  for(const v of TXV){ have[v.k]=0; for(let b=0;b<66;b++){ if(await c.match(txUrl(v.k,b))) have[v.k]++; else miss.push([v.k,b]); } }
- const draw=()=>{ el.innerHTML=TXV.map(v=>`<li><b>${esc(v.n)}</b> · ${esc(v.d)}<br><span class="${have[v.k]===66?"okc":"hint"}">${have[v.k]===66?"Guardada no aparelho ✓":have[v.k]+" de 66 livros guardados"}</span></li>`).join(""); };
+ const draw=()=>{ el.innerHTML=verRows(have); };
  draw();
  if(!download||!miss.length||txBusy) return;
  txBusy=true;
