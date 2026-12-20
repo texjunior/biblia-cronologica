@@ -242,7 +242,7 @@ h2.sec{font-size:1.5rem}
 .rdbar .rdwrap:first-child{display:flex;align-items:center;gap:10px}
 .rdbar h2{flex:1;font-size:clamp(1.15rem,3.5vw,1.5rem);text-align:center}
 .rdbar .aa{color:var(--ink);border-color:var(--line);background:var(--surface2)}
-.rdver{margin:8px 0 0}
+.rdver{margin:8px 0 0;grid-template-columns:repeat(4,minmax(0,1fr))}
 .rdvname{font-size:.78rem;color:var(--mute);text-align:center;margin-top:4px}
 .rdver button{font-size:.8rem;min-height:38px;padding:0 4px}
 .rdbody{flex:1;overflow:auto;-webkit-overflow-scrolling:touch;padding:18px 0 calc(28px + env(safe-area-inset-bottom))}
@@ -373,7 +373,7 @@ details.fold>summary:hover::after{border-color:var(--pri)}
    </label>
    <div>
     <strong>Bíblias para ler no app</strong>
-    <p class="hint">O botão “Ler” abre o texto aqui mesmo. No app instalado, as três versões ficam guardadas no aparelho e funcionam sem internet. Você troca de versão no alto da tela de leitura.</p>
+    <p class="hint">O botão “Ler” abre o texto aqui mesmo. No app instalado, as quatro versões ficam guardadas no aparelho e funcionam sem internet. Você troca de versão no alto da tela de leitura.</p>
     <ul class="txl" id="txstat"></ul>
     <div class="btns"><button class="pill" id="txget">Guardar no aparelho agora</button></div>
    </div>
@@ -833,6 +833,7 @@ applyDisp();
 const TXV = [
  {k:"blivre",s:"Livre",n:"Bíblia Livre",d:"Revisão da Almeida de 1819, linguagem clássica",lic:"Bíblia Livre © 2018 Diego Santos, Mario Sérgio e Marco Teles. Licença Creative Commons Atribuição 3.0 Brasil. Palavras entre colchetes no original (acrescentadas pelos tradutores) aparecem em itálico."},
  {k:"bpm",s:"Mundial",n:"Bíblia Portuguesa Mundial",d:"Tradução moderna, linguagem atual",lic:"Bíblia Portuguesa Mundial: domínio público (tradução ainda em revisão pelos autores)."},
+ {k:"arc1911",s:"Almeida 1911",n:"Almeida 1911",d:"A Almeida clássica que deu origem à ARC, com a ortografia original de 1911",lic:"Almeida 1911 (Revista e Corrigida): domínio público. Texto digitado por RomuloCSR (github.com/RomuloCSR), mantida a ortografia de 1911. Palavras em itálico foram acrescentadas pelos tradutores."},
  {k:"nbv",s:"Nova Viva",n:"Nova Bíblia Viva",d:"Linguagem bem fácil e corrente",lic:"Biblica® Open Nova Bíblia Viva 2007 © 2007, 2010 Biblica, Inc. Licença Creative Commons Atribuição-CompartilhaIgual 4.0."}
 ];
 const TXCACHE = "biblia-textos-v1";

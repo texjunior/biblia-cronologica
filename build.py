@@ -527,3 +527,26 @@ for key, eid, name in VERSIONS:
         chs = [[bk.get(c, {}).get(v, "") for v in range(1, max(bk.get(c, {0: 0})) + 1)] for c in range(1, max(bk) + 1)]
         (out / f"{i}.json").write_text(json.dumps(chs, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
     print(name, sum(len(v) for bk in books for v in bk.values()), "versículos;", sum(1 for bk in books for ch in bk.values() for k in range(1, max(ch)+1) if k not in ch), "faltando")
+
+# ---- Almeida 1911 (domínio público), a partir de github.com/RomuloCSR/biblia-digital-almeida-1911-linux ----
+src = ROOT / "dl" / "arc1911" / "src"
+if not src.exists():
+    subprocess.run(["git", "clone", "-q", "--depth", "1", "https://github.com/RomuloCSR/biblia-digital-almeida-1911-linux.git", str(src)], check=True)
+out = docs / "biblia" / "arc1911"
+out.mkdir(parents=True, exist_ok=True)
+nv = 0
+for d in sorted(p for p in src.iterdir() if re.match(r"\d\d-", p.name)):
+    bi = USFM[d.name[3:]]
+    chs = []
+    for c in range(1, len(VERSES[bi]) + 1):
+        t = (d / f"{c:02d}.md").read_text(encoding="utf-8") if (d / f"{c:02d}.md").exists() else (d / f"{c:03d}.md").read_text(encoding="utf-8")
+        vs = {}
+        for n, v in re.findall(r"^\*\*(\d+)\*\* (.*)$", t, re.M):
+            v = re.sub(r"\s*\[\^[^\]]+\]", "", v)                 # remove marcas de nota
+            v = re.sub(r"\[\*[^\]]*\?\]", "", v)                   # anotação de dúvida do digitador
+            v = re.sub(r"\*([^*]+)\*", r"[\1]", v)                 # itálico (palavra acrescentada)
+            vs[int(n)] = re.sub(r"\s{2,}", " ", v).strip()
+        chs.append([vs.get(k, "") for k in range(1, max(vs) + 1)])
+        nv += len(vs)
+    (out / f"{bi}.json").write_text(json.dumps(chs, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
+print("Almeida 1911", nv, "versículos")
