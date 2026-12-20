@@ -263,23 +263,22 @@ def partition(K, maxch):
 
 # leituras paralelas e complementares: título | o que cada texto acrescenta | referências
 PARSPEC = """
-A criação|Gn 1 dá o panorama dos seis dias; Gn 2 aproxima a câmera do homem, da mulher e do jardim. Sl 104 canta a mesma criação; Jo 1 a relê a partir de Cristo, o Verbo.|Gn 1-2; Sl 104; Jo 1
 Genealogias de Adão a Abraão|Crônicas resume em listas o que Gênesis narra; Lucas leva a genealogia de Jesus até Adão.|Gn 5; Gn 10-11; 1Cr 1; Lc 3
 Os Dez Mandamentos|Êxodo traz a Lei dada no Sinai; Deuteronômio a repete 40 anos depois, com o sábado ligado à libertação do Egito.|Ex 20; Dt 5
-As festas de Israel|Cada livro olha as festas por um ângulo: calendário (Lv 23), ofertas (Nm 28-29) e peregrinação e alegria (Dt 16).|Ex 23; Lv 23; Nm 28-29; Dt 16
+As festas de Israel|Três livros falam das mesmas festas. Levítico dá as datas, Números lista as ofertas de cada festa e Deuteronômio fala da viagem a Jerusalém e da alegria de celebrar.|Ex 23; Lv 23; Nm 28-29; Dt 16
 Os espias e a incredulidade|Números narra o fato; Deuteronômio mostra Moisés lembrando o episódio para a nova geração; Hebreus o aplica à igreja.|Nm 13-14; Dt 1; Hb 3-4
 A morte de Saul|Samuel narra a batalha; Crônicas a conta em poucas linhas e diz o motivo: a infidelidade de Saul.|1Sm 31; 1Cr 10
-Davi foge de Saul (salmos com título)|Os títulos destes salmos os ligam a episódios da fuga: a narrativa diz o que aconteceu, o salmo mostra o que Davi orou.|1Sm 19; 1Sm 21-24; Sl 59; Sl 34; Sl 56; Sl 52; Sl 54; Sl 57; Sl 142
+Davi foge de Saul e os salmos dessa fuga|O título de cada um destes salmos diz em que momento da fuga Davi o escreveu. Leia primeiro o que aconteceu em 1 Samuel e depois a oração de Davi naquele momento.|1Sm 19; 1Sm 21-24; Sl 59; Sl 34; Sl 56; Sl 52; Sl 54; Sl 57; Sl 142
 Davi, rei em Jerusalém|Samuel acompanha a vida pessoal de Davi; Crônicas destaca o apoio de todo o Israel e a lista dos valentes.|2Sm 5; 2Sm 23; 1Cr 11-12; 1Cr 14
 A arca chega a Jerusalém|Crônicas acrescenta os levitas, os cantores e o salmo cantado naquele dia, que reúne trechos dos Salmos 96, 105 e 106.|2Sm 6; 1Cr 13; 1Cr 15-16; Sl 96; Sl 105; Sl 106; Sl 132
-A aliança com Davi|A promessa do trono eterno, base da esperança messiânica; o Salmo 89 a canta e a lamenta.|2Sm 7; 1Cr 17; Sl 89
+A promessa de Deus a Davi|Deus promete que um descendente de Davi reinará para sempre. O Salmo 89 lembra essa promessa e pergunta a Deus quando ela vai se cumprir.|2Sm 7; 1Cr 17; Sl 89
 As vitórias de Davi|Relatos quase iguais das guerras; o Salmo 60 tem título que o liga a essa campanha, e o 108 reaproveita os Salmos 57 e 60.|2Sm 8; 2Sm 10; 1Cr 18-19; Sl 60; Sl 108; Sl 57
 Davi e Bate-Seba|Crônicas omite o adultério e conta só a tomada de Rabá; os Salmos 51 e 32 mostram o arrependimento de Davi.|2Sm 11-12; 1Cr 20; Sl 51; Sl 32
-Absalão e a fuga de Davi|O Salmo 3 traz no título a fuga de Absalão; os salmos dão voz ao rei humilhado.|2Sm 15-18; Sl 3; Sl 63
+Absalão e a fuga de Davi|O título do Salmo 3 diz que Davi o escreveu fugindo do filho Absalão. Nos salmos, você lê o que Davi sentia e orava durante a fuga.|2Sm 15-18; Sl 3; Sl 63
 O cântico de livramento|O mesmo poema aparece duas vezes, com pequenas variações.|2Sm 22; Sl 18
 Salmos repetidos|Os Salmos 14 e 53 são o mesmo salmo, um com o nome “Senhor” e outro com “Deus”; o Salmo 70 repete o final do 40.|Sl 14; Sl 53; Sl 40; Sl 70
-O censo e o lugar do templo|Samuel diz que Deus incitou Davi; Crônicas diz que foi Satanás: os dois juntos mostram Deus soberano usando até o mal. A eira de Araúna vira o local do templo.|2Sm 24; 1Cr 21-22
-Salomão pede sabedoria|Reis inclui o sonho em Gibeom e o julgamento das duas mães; Crônicas vai direto à riqueza e ao templo.|1Rs 3; 2Cr 1
+O censo e o lugar do templo|Os dois livros contam que Davi contou o povo e foi castigado. 2 Samuel diz que Deus incitou Davi; 1 Crônicas diz que foi Satanás. Crônicas acrescenta que o lugar do altar virou o local do templo.|2Sm 24; 1Cr 21-22
+Salomão pede sabedoria|Só 1 Reis conta o sonho de Salomão em Gibeom e o caso das duas mães que disputavam o bebê. 2 Crônicas conta o pedido de sabedoria de forma resumida.|1Rs 3; 2Cr 1
 A construção do templo|Crônicas dá mais detalhes do culto e da arca; Reis inclui o palácio de Salomão.|1Rs 5-7; 2Cr 2-4
 A dedicação do templo|A oração de Salomão aparece nos dois; Crônicas acrescenta o fogo que desce do céu.|1Rs 8; 2Cr 5-7
 Glória e queda de Salomão|Reis narra a idolatria de Salomão no fim da vida; Crônicas a omite e encerra com sua glória.|1Rs 9-11; 2Cr 8-9
@@ -288,24 +287,24 @@ Abias e Asa|Crônicas acrescenta o discurso de Abias, as reformas de Asa e o seu
 Josafá e Acabe|A batalha de Ramote-Gileade aparece nos dois; só Crônicas conta a vitória de Josafá pelo louvor.|1Rs 22; 2Cr 17-20
 Jeorão, Acazias e Atalia|Mesmos fatos; Crônicas acrescenta a carta de Elias a Jeorão.|2Rs 8; 2Rs 11; 2Cr 21-23
 Joás|Reis destaca a reforma do templo; Crônicas mostra a apostasia de Joás depois da morte de Joiada.|2Rs 12; 2Cr 24
-Amazias, Uzias e os profetas do século VIII|Jonas profetizou sob Jeroboão II (2Rs 14.25); Amós e Oseias datam seus livros por Uzias e Jeroboão; Isaías é chamado no ano da morte de Uzias.|2Rs 14-15; 2Cr 25-26; Jn 1; Am 1; Os 1; Is 6
+Os reis Amazias e Uzias e os profetas da época|Os profetas Jonas, Amós, Oseias e Isaías viveram no tempo destes reis. Os primeiros versículos de cada livro profético dizem sob qual rei o profeta falou.|2Rs 14-15; 2Cr 25-26; Jn 1; Am 1; Os 1; Is 6
 Acaz e a guerra siro-efraimita|Reis e Crônicas narram a guerra; Isaías 7 mostra o profeta oferecendo um sinal ao rei: o Emanuel.|2Rs 16; 2Cr 28; Is 7
 Ezequias e Senaqueribe|Três relatos do mesmo cerco: Reis o mais completo, Crônicas foca a reforma do culto, Isaías inclui o salmo de Ezequias curado.|2Rs 18-20; 2Cr 29-32; Is 36-39
 Manassés|Só Crônicas conta que Manassés, levado preso, se arrependeu.|2Rs 21; 2Cr 33
 Josias|Reis destaca o livro da Lei achado no templo; Crônicas, a grande Páscoa. Sofonias e Jeremias profetizam nesses dias.|2Rs 22-23; 2Cr 34-35; Sf 1; Jr 1
-Os últimos reis de Judá|Daniel e Ezequiel começam com as deportações de 605 e 597 a.C. narradas aqui.|2Rs 24; 2Cr 36; Dn 1; Ez 1
-A queda de Jerusalém|Jeremias 52 repete 2 Reis 25 quase palavra por palavra; Jeremias 39 conta o que o profeta viveu; Lamentações e o Salmo 137 choram a cidade.|2Rs 25; Jr 39; Jr 52; Lm 1; Sl 137
+Os últimos reis de Judá|Daniel e Ezequiel foram levados para a Babilônia nas deportações contadas aqui. O começo dos livros deles se passa nesses mesmos anos.|2Rs 24; 2Cr 36; Dn 1; Ez 1
+A queda de Jerusalém|Jeremias 52 repete 2 Reis 25 quase palavra por palavra. Jeremias 39 conta o que o próprio profeta viveu no dia da queda. Lamentações e o Salmo 137 são os cantos de luto pela cidade.|2Rs 25; Jr 39; Jr 52; Lm 1; Sl 137
 O decreto de Ciro|Crônicas termina exatamente onde Esdras começa; Isaías já tinha chamado Ciro pelo nome.|2Cr 36; Ed 1; Is 44-45
 A reconstrução do templo|Esdras cita Ageu e Zacarias como os profetas que animaram a obra parada.|Ed 5-6; Ag 1-2; Zc 1
 O nascimento de Jesus|Mateus segue José e os magos e cita profecias; Lucas segue Maria, os pastores e o templo.|Mt 1-2; Lc 1-2
 João Batista, batismo e tentação|Os quatro mostram João preparando o caminho; Mateus e Lucas detalham as três tentações; João dá o testemunho do Batista sobre o Cordeiro.|Mt 3-4; Mc 1; Lc 3-4; Jo 1
 O Sermão do Monte e o da planície|Mateus reúne o ensino num grande sermão; Lucas tem uma versão mais curta e espalha outras partes ao longo da viagem.|Mt 5-7; Lc 6; Lc 11-12
-Curas e o chamado de Levi (Mateus)|O paralítico baixado pelo telhado, o chamado do cobrador de impostos e a pergunta sobre o jejum, em três versões.|Mt 9; Mc 2; Lc 5
+O paralítico e o chamado de Mateus|Três evangelhos contam a cura do paralítico baixado pelo telhado, o chamado do cobrador de impostos (Mateus, também chamado Levi) e a pergunta sobre o jejum.|Mt 9; Mc 2; Lc 5
 O senhor do sábado|As espigas no sábado e o homem da mão atrofiada.|Mt 12; Mc 2-3; Lc 6
 Os Doze escolhidos e enviados|Mateus reúne as instruções num discurso; Marcos e Lucas as dão em duas etapas.|Mt 10; Mc 3; Mc 6; Lc 6; Lc 9
 As parábolas do reino|O semeador nos três; Mateus reúne sete parábolas; Marcos traz a da semente que cresce sozinha.|Mt 13; Mc 4; Lc 8
-Tempestade, gadareno e a filha de Jairo|Marcos é o mais vivo nos detalhes; Mateus fala em dois endemoninhados.|Mt 8-9; Mc 4-5; Lc 8
-A multiplicação dos pães|O único milagre (além da ressurreição) nos quatro evangelhos; João o liga ao discurso do pão da vida.|Mt 14; Mc 6; Lc 9; Jo 6
+A tempestade, o endemoninhado e a filha de Jairo|Marcos dá mais detalhes. Mateus fala em dois endemoninhados; Marcos e Lucas falam de um só.|Mt 8-9; Mc 4-5; Lc 8
+A multiplicação dos pães|É o único milagre, além da ressurreição, contado nos quatro evangelhos. João continua com o ensino de Jesus sobre o pão da vida.|Mt 14; Mc 6; Lc 9; Jo 6
 Jesus anda sobre o mar|Só Mateus conta Pedro andando sobre as águas.|Mt 14; Mc 6; Jo 6
 A tradição e a mulher cananeia|Mateus e Marcos; Marcos explica os costumes judaicos para leitores não judeus.|Mt 15; Mc 7
 A confissão de Pedro e a transfiguração|Só Mateus traz “sobre esta pedra edificarei a minha igreja”. 2 Pedro lembra a transfiguração como testemunha ocular.|Mt 16-17; Mc 8-9; Lc 9; 2Pe 1
@@ -313,22 +312,22 @@ Quem é o maior|Mateus reúne um discurso sobre a vida na comunidade e o perdão
 Divórcio, crianças e o jovem rico|Lucas situa estes episódios na viagem a Jerusalém.|Mt 19; Mc 10; Lc 18
 O cego de Jericó e Zaqueu|Marcos dá o nome, Bartimeu; Mateus fala em dois cegos; Lucas acrescenta Zaqueu.|Mt 20; Mc 10; Lc 18-19
 A entrada em Jerusalém|Os quatro evangelhos; João lembra que os discípulos só entenderam depois.|Mt 21; Mc 11; Lc 19; Jo 12
-A purificação do templo|Os sinóticos a põem na última semana; João, no início do ministério: ou foram duas vezes, ou João organiza por tema.|Mt 21; Mc 11; Lc 19; Jo 2
+A purificação do templo|Mateus, Marcos e Lucas contam o episódio na última semana de Jesus; João conta no começo do ministério. Pode ter acontecido duas vezes, ou João organizou o livro por assunto e não por data.|Mt 21; Mc 11; Lc 19; Jo 2
 Debates no templo|Impostos a César, a ressurreição, o maior mandamento e o filho de Davi.|Mt 21-22; Mc 11-12; Lc 20
 Os ais contra os fariseus|Mateus traz o discurso completo; Lucas o situa num jantar.|Mt 23; Mc 12; Lc 11; Lc 20
 O sermão profético|A destruição do templo e a volta de Cristo; só Mateus traz as parábolas das virgens, dos talentos e o juízo das nações.|Mt 24-25; Mc 13; Lc 17; Lc 21
 A unção em Betânia|Mateus e Marcos a põem antes da ceia; João dá os nomes de Maria e Judas.|Mt 26; Mc 14; Jo 12
-A última ceia|Os sinóticos narram a instituição da ceia; João narra o lava-pés e o longo discurso de despedida; Paulo cita as palavras da ceia.|Mt 26; Mc 14; Lc 22; Jo 13-17; 1Co 11
+A última ceia|Mateus, Marcos e Lucas contam o pão e o cálice. João não conta essa parte: conta o lava-pés e as últimas palavras de Jesus aos discípulos. Paulo repete as palavras da ceia em 1 Coríntios.|Mt 26; Mc 14; Lc 22; Jo 13-17; 1Co 11
 Getsêmani, prisão e julgamento|Só Lucas fala do suor como gotas de sangue e do envio a Herodes; João traz o diálogo com Pilatos sobre a verdade.|Mt 26-27; Mc 14-15; Lc 22-23; Jo 18-19
-A crucificação|As sete frases da cruz estão espalhadas pelos quatro; Salmo 22 e Isaías 53 são citados ou ecoados.|Mt 27; Mc 15; Lc 23; Jo 19; Sl 22; Is 53
+A crucificação|Cada evangelho registra frases diferentes de Jesus na cruz; juntando os quatro, são sete. O Salmo 22 e Isaías 53 falam de detalhes que aparecem nesses relatos.|Mt 27; Mc 15; Lc 23; Jo 19; Sl 22; Is 53
 A ressurreição|Cada evangelho registra aparições diferentes; Paulo lista as testemunhas; Atos narra a ascensão que Lucas resume.|Mt 28; Mc 16; Lc 24; Jo 20-21; 1Co 15; At 1
 A conversão de Paulo|Atos conta a conversão três vezes; em Gálatas, o próprio Paulo conta o que fez depois.|At 9; At 22; At 26; Gl 1-2
 O concílio de Jerusalém|Gálatas 2 provavelmente narra a mesma questão vista por Paulo.|At 15; Gl 2
-Paulo em Tessalônica e Corinto|As cartas mostram o que Paulo sentia pelas igrejas que Atos mostra nascendo.|At 17-18; 1Ts 1-2; 1Co 1-2
-Éfeso e a coleta para Jerusalém|A coleta citada nas cartas aparece em Atos como a viagem final a Jerusalém.|At 19-20; 1Co 16; 2Co 8-9; Rm 15
-Paulo preso em Roma|As cartas da prisão foram escritas no período que Atos 28 resume em dois versículos.|At 28; Ef 3; Fp 1; Cl 4; Fm 1
+Paulo em Tessalônica e Corinto|Atos conta como as igrejas de Tessalônica e Corinto começaram. As cartas mostram o que Paulo escreveu a essas mesmas igrejas pouco depois.|At 17-18; 1Ts 1-2; 1Co 1-2
+A coleta para os pobres de Jerusalém|Nas cartas, Paulo pede uma oferta para os cristãos pobres de Jerusalém. Atos conta a viagem em que ele levou essa oferta.|At 19-20; 1Co 16; 2Co 8-9; Rm 15
+Paulo preso em Roma|Atos 28 resume em dois versículos os dois anos de prisão em Roma. As cartas aos Efésios, Filipenses, Colossenses e Filemom foram escritas nesse tempo.|At 28; Ef 3; Fp 1; Cl 4; Fm 1
 Os falsos mestres|Judas e 2 Pedro 2 usam os mesmos exemplos e imagens.|2Pe 2; Jd 1
-Cristo, sacerdote e rei|Hebreus lê os Salmos 2, 110 e 95 e a nova aliança de Jeremias 31 à luz de Cristo.|Hb 1; Hb 5-8; Sl 2; Sl 110; Jr 31
+Cristo, sacerdote e rei|Hebreus cita os Salmos 2 e 110 e a promessa de nova aliança em Jeremias 31 para mostrar que falam de Jesus.|Hb 1; Hb 5-8; Sl 2; Sl 110; Jr 31
 """
 
 def parse_ranges(refs):
@@ -354,19 +353,19 @@ def parse_ranges(refs):
 
 # textos complementares: falam do mesmo tema em outra época (criação, profecia e cumprimento)
 TEMSPEC = """
-Antes da criação: o Deus eterno|A Bíblia fala do que havia antes do mundo: o Deus eterno, a Sabedoria ao seu lado, o Verbo que estava com Deus e um plano de salvação feito antes da fundação do mundo.|Gn 1.1-2; Sl 90.1-2; Pv 8.22-31; Jo 1.1-5, 17.5, 17.24; Ef 1.3-6; 2Tm 1.9-10; Tt 1.2; 1Pe 1.18-21; Ap 13.8
-A criação cantada e lembrada|Os poetas e profetas voltam a Gênesis 1 para louvar o Criador: o céu que proclama, o homem coroado de glória, o Deus que nunca se cansa.|Gn 1; Sl 8; Sl 19.1-6; Sl 33.6-9; Sl 104; Sl 136.1-9; Sl 148; Job 38; Is 40.21-31; Is 45.18; Ne 9.6; At 17.24-28
+Antes da criação: o Deus eterno|Textos que falam do que existia antes do mundo: Deus eterno, a Sabedoria que estava com ele, o Verbo (Jesus) e o plano de salvação feito antes da criação.|Gn 1.1-2; Sl 90.1-2; Pv 8.22-31; Jo 1.1-5, 17.5, 17.24; Ef 1.3-6; 2Tm 1.9-10; Tt 1.2; 1Pe 1.18-21; Ap 13.8
+A criação cantada e lembrada|Salmos e profetas que louvam a Deus pela criação contada em Gênesis 1.|Gn 1; Sl 8; Sl 19.1-6; Sl 33.6-9; Sl 104; Sl 136.1-9; Sl 148; Job 38; Is 40.21-31; Is 45.18; Ne 9.6; At 17.24-28
 Cristo, o Criador|O Novo Testamento revela que tudo foi criado por meio do Filho, que sustenta todas as coisas.|Gn 1; Jo 1.1-14; Cl 1.15-20; Hb 1.1-3; 1Co 8.6; Ap 4.11
 A primeira promessa do Salvador|Logo depois da queda, Deus promete que a descendência da mulher esmagaria a serpente: a primeira promessa do evangelho.|Gn 3.14-15; Gl 4.4-5; Hb 2.14-15; Rm 16.20; Ap 12.9-11
-A nova criação|A história que começa com céus e terra termina com novos céus e nova terra; quem está em Cristo já é nova criação.|Gn 2-3; Is 65.17-25; Rm 8.18-25; 2Co 5.17; 2Pe 3.10-13; Ap 21-22
-Abraão oferece Isaque|O filho amado, a lenha nos ombros e o carneiro no lugar: uma figura do Filho que Deus não poupou.|Gn 22; Jo 3.16; Rm 8.32; Hb 11.17-19
-Melquisedeque, rei e sacerdote|O misterioso rei de Salém reaparece no Salmo 110 e em Hebreus como figura de Cristo.|Gn 14.17-24; Sl 110; Hb 7
+A nova criação|A Bíblia começa com a criação do céu e da terra e termina com a promessa de novos céus e nova terra.|Gn 2-3; Is 65.17-25; Rm 8.18-25; 2Co 5.17; 2Pe 3.10-13; Ap 21-22
+Abraão oferece Isaque|Abraão quase sacrifica o filho e Deus provê um carneiro no lugar. O Novo Testamento compara com Deus que deu o próprio Filho.|Gn 22; Jo 3.16; Rm 8.32; Hb 11.17-19
+Melquisedeque, rei e sacerdote|Melquisedeque, rei e sacerdote que abençoou Abraão, volta a aparecer no Salmo 110 e em Hebreus, comparado a Jesus.|Gn 14.17-24; Sl 110; Hb 7
 O cordeiro da Páscoa|O sangue do cordeiro livrou Israel no Egito; o Novo Testamento chama Jesus de Cordeiro de Deus e nossa Páscoa.|Ex 12; Jo 1.29-36; Jo 19.31-36; 1Co 5.7; 1Pe 1.18-19
 A serpente de bronze|Jesus usa o episódio do deserto para explicar a Nicodemos sua própria cruz.|Nm 21.4-9; Jo 3.14-15
 O profeta como Moisés|Moisés promete um profeta que Deus levantaria; Pedro e Estêvão dizem que é Jesus.|Dt 18.15-19; At 3.22-26; At 7.37
 O Rei ungido (Salmo 2)|O salmo da coroação é citado no batismo, em Atos e em Hebreus: o Filho que recebe as nações.|Sl 2; Mt 3.17; At 4.25-28; At 13.33; Hb 1.5; Ap 19.15
 Não verá a corrupção (Salmo 16)|Pedro, no Pentecostes, e Paulo, em Antioquia, leem o Salmo 16 como profecia da ressurreição.|Sl 16; At 2.24-32; At 13.34-37
-O salmo da cruz (Salmo 22)|Do “por que me desamparaste” às vestes repartidas: o salmo que Jesus orou na cruz.|Sl 22; Mt 27.35-46; Jo 19.23-24; Hb 2.11-12
+O salmo da cruz (Salmo 22)|Jesus citou este salmo na cruz (“Deus meu, por que me desamparaste?”), e os evangelhos mostram outros detalhes dele se cumprindo.|Sl 22; Mt 27.35-46; Jo 19.23-24; Hb 2.11-12
 Eis-me aqui (Salmo 40)|Hebreus põe as palavras do salmo na boca de Cristo ao vir ao mundo.|Sl 40.6-8; Hb 10.5-10
 O trono eterno (Salmo 45)|O salmo das bodas do rei é aplicado ao Filho, cujo trono dura para sempre.|Sl 45.6-7; Hb 1.8-9
 O zelo da tua casa (Salmo 69)|Citado na purificação do templo, na cruz (o vinagre) e por Paulo.|Sl 69.9, 69.21; Jo 2.13-17; Rm 15.3; Mt 27.34; At 1.20

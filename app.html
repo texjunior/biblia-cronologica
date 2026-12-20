@@ -153,6 +153,7 @@ main{padding:22px 0 72px}
 .parc{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:4px 14px 12px;margin-top:10px}
 .parc.c{background:color-mix(in srgb,var(--surface) 60%,var(--bg))}
 .parc>summary h4{font-size:1.02rem}
+.lbl{font-weight:600;color:var(--ink)}
 .parc p{margin:0 0 10px;font-size:.95rem;color:color-mix(in srgb,var(--ink) 85%,var(--mute))}
 .cols{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,9.5rem),1fr));gap:8px}
 .pcol{background:var(--surface2);border-radius:12px;padding:10px;display:grid;gap:4px;align-content:start;border:1px solid transparent}
@@ -649,13 +650,13 @@ function parHTML(n){
  const touches=r=>{for(let c=r[1];c<=r[2];c++) if(inDay.has(r[0]+":"+c)) return true; return false;};
  const hit=PLAN.pars.filter(p=>p[2].some(touches));
  if(!hit.length) return "";
- const card=p=>det("par:"+p[0],p[3]!=="C",`<h4>${esc(p[0])}<span class="cnt">${p[2].length} textos</span></h4>`,`<p>${esc(p[1])}</p><div class="cols">${p[2].map(r=>{ const st=rangeState(r[0],r[1],r[2]), here=touches(r), dn=chDay[r[0]][r[1]];
-   return `<div class="pcol${here?" here":""}"><b>${esc(rTxt(r))}</b><span>${here?"nesta leitura":"leitura "+dn}${st===2?" · lido ✓":st===1?" · em parte":""}</span><div class="btns">${here?"":`<button class="mini" data-open="${dn}">Ir</button>`}<button class="mini" data-rd="${r.join(":")}">Ler</button></div></div>`; }).join("")}</div>`,"parc"+(p[3]==="C"?" c":""));
+ const card=p=>det("par:"+p[0],p[3]!=="C",`<h4>${esc(p[0])}<span class="cnt">${p[2].length} textos</span></h4>`,`<p><b class="lbl">${p[3]==="C"?"Por que ler junto:":"O que comparar:"}</b> ${esc(p[1])}</p><div class="cols">${p[2].map(r=>{ const st=rangeState(r[0],r[1],r[2]), here=touches(r), dn=chDay[r[0]][r[1]];
+   return `<div class="pcol${here?" here":""}"><b>${esc(rTxt(r))}</b><span>${here?"Está nesta leitura":"Leitura "+dn+" do plano"}${st===2?" · já lido ✓":st===1?" · lido em parte":""}</span><div class="btns">${here?"":`<button class="mini" data-open="${dn}">Ir</button>`}<button class="mini" data-rd="${r.join(":")}">Ler</button></div></div>`; }).join("")}</div>`,"parc"+(p[3]==="C"?" c":""));
  const P=hit.filter(p=>p[3]!=="C"), C=hit.filter(p=>p[3]==="C");
  const books=new Set(); P.forEach(p=>p[2].forEach(r=>books.add(r[0])));
  const notes=[...new Set([...books].map(b=>BNOTE[b]).filter(Boolean))];
- return (P.length?det("sec:par",true,`<h3 class="parh">Leitura paralela<span class="cnt">${P.length}</span></h3>`,`<p class="sub">Outros relatos dos mesmos fatos. Compare o que cada um acrescenta.</p>`+P.map(card).join("")+
-   (notes.length?det("sec:bnote",true,"<h4>Como cada livro conta</h4>",`<ul class="bn">${notes.map(t=>`<li>${esc(t)}</li>`).join("")}</ul>`,"parc"):"")):"")+
+ return (P.length?det("sec:par",true,`<h3 class="parh">Leitura paralela<span class="cnt">${P.length}</span></h3>`,`<p class="sub">Alguns acontecimentos são contados em mais de um livro da Bíblia (por exemplo, Reis e Crônicas, ou os quatro Evangelhos). Aqui estão os outros relatos do que está nesta leitura. O texto destacado é o que você vai ler; toque em “Ler” para abrir os outros e comparar.</p>`+P.map(card).join("")+
+   (notes.length?det("sec:bnote",true,"<h4>Por que os relatos são diferentes</h4>",`<ul class="bn">${notes.map(t=>`<li>${esc(t)}</li>`).join("")}</ul>`,"parc"):"")):"")+
   (C.length?det("sec:comp",true,`<h3 class="parh">Leitura complementar<span class="cnt">${C.length}</span></h3>`,`<p class="sub">Textos de outras épocas que falam do mesmo tema: a criação, o que havia antes dela, as promessas sobre Jesus e como se cumpriram. Toque num tema para abrir.</p>`+C.map(card).join("")):"");
 }
 function perCard(p){
