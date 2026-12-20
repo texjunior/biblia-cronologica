@@ -1,0 +1,759 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1__VPFIT__">
+__PWA_HEAD__
+<title>Bíblia em ordem cronológica</title>
+<meta name="claude:search" content="Plano de leitura da Bíblia em ordem cronológica em um ano, com leituras de tamanho parecido que não cortam as histórias, todos os dias ou só de segunda a sexta. A pessoa marca dias e trechos lidos, vê o período histórico de cada texto e o que acontecia no mundo na mesma época. Mostra textos paralelos e complementares lado a lado (profecia e cumprimento, criação, salmos messiânicos), leituras para as datas do ano como Páscoa, Natal e festas judaicas, e um painel de livros completos, parciais e não lidos com percentuais. Tem modo diurno e noturno e ajuste do tamanho da letra. Também chamado de Bíblia cronológica, plano anual de leitura bíblica ou checklist de leitura.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Literata:opsz,wght@7..72,500;7..72,700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--fs:1;
+--bg:light-dark(#ffffff,#0d1220);--ink:light-dark(#141824,#e6e9f2);--mute:light-dark(#5b6275,#9aa3ba);
+--line:light-dark(#e3e6ee,#252d45);--card:light-dark(#f4f6fb,#151c31);
+--lapis:light-dark(#1f3b8f,#1a2d66);--lapis2:light-dark(#1f3b8f,#3554b8);--coral:#ff5a3c;--coral-ink:light-dark(#c73a1e,#ff8a70);
+--ok:light-dark(#1f3b8f,#9db8ff);--sea:light-dark(#fff1ec,#2a1a17)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{font-size:calc(16px * var(--fs));scroll-padding-top:72px;-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:1rem/1.6 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Literata,Georgia,serif;line-height:1.15;margin:0}
+a{color:inherit}
+button,select,input,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible,summary:focus-visible{outline:3px solid var(--coral);outline-offset:2px}
+.wrap{max-width:1240px;margin:0 auto;padding:0 clamp(12px,3vw,24px)}
+header{background:var(--lapis);color:#fff;padding:calc(14px + env(safe-area-inset-top)) 0 12px}
+.top{display:flex;align-items:center;gap:12px}
+header h1{font-size:clamp(1.3rem,4.2vw,2.4rem);margin-right:auto}
+.aa{flex:none;min-width:48px;height:44px;border-radius:10px;border:1px solid #ffffff55;background:#ffffff1a;color:#fff;font:700 1.05rem Literata,serif;padding:0 12px}
+.stats{display:flex;gap:6px 22px;flex-wrap:wrap;font-size:.85rem;opacity:.95;margin-top:8px}
+.stats b{font:700 1.35rem/1.1 Literata,serif;margin-right:6px}
+.tl{display:flex;height:22px;margin-top:12px;border-radius:6px;overflow:hidden;position:relative;background:#ffffff1a}
+.tl button{border:0;padding:0;height:100%;position:relative;background:color-mix(in srgb,var(--c) 35%,#ffffff1a);border-right:1px solid var(--lapis);min-width:3px}
+.tl button i{position:absolute;inset:0 auto 0 0;background:var(--c)}
+.tl .mk{position:absolute;top:-3px;bottom:-3px;width:3px;background:#fff;border-radius:2px;pointer-events:none;box-shadow:0 0 0 1px var(--lapis)}
+.tlcap{display:flex;flex-wrap:wrap;justify-content:space-between;font-size:.8rem;margin-top:6px;opacity:.92;gap:2px 12px}
+/* painel de exibição */
+.disp{position:fixed;z-index:30;top:64px;right:max(12px,calc((100vw - 1240px)/2));width:min(340px,calc(100vw - 24px));background:var(--bg);color:var(--ink);border:1px solid var(--line);border-radius:16px;padding:16px;box-shadow:0 12px 40px #0004;display:none}
+.disp.on{display:block}
+.disp h4{margin:0 0 8px;font-size:.95rem}
+.seg{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));border:1px solid var(--line);border-radius:12px;overflow:hidden;margin-bottom:16px}
+.seg button{border:0;background:var(--bg);min-height:44px;font-size:.9rem;font-weight:600;border-right:1px solid var(--line)}
+.seg button:last-child{border-right:0}
+.seg button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+.fsz{display:grid;grid-template-columns:52px minmax(0,1fr) 52px;align-items:center;gap:8px;text-align:center}
+.fsz button{height:48px;border-radius:12px;border:1px solid var(--line);background:var(--card);font-weight:700}
+.fsz output{font-weight:600}
+.disp .prev{margin:12px 0 0;padding:10px;border-radius:10px;background:var(--card);font-size:1rem}
+/* navegação: abas no alto (PC) e barra inferior (celular) */
+nav{position:sticky;top:0;z-index:10;background:var(--bg);border-bottom:1px solid var(--line)}
+nav .wrap{display:flex;gap:2px}
+nav a{flex:none;text-decoration:none;padding:12px 14px;font-weight:600;color:var(--mute);border-bottom:3px solid transparent;min-height:48px;display:flex;align-items:center;gap:8px}
+nav a svg{width:20px;height:20px;flex:none}
+nav a[aria-current=page]{color:var(--ink);border-color:var(--coral)}
+nav .s{display:none}
+nav .wrap{overflow-x:auto;scrollbar-width:none}
+@media(max-width:1000px){nav .l{display:none}nav .s{display:inline}nav a{padding:12px 10px}}
+main{padding:20px 0 64px}
+@media(max-width:720px){
+ nav{position:fixed;top:auto;bottom:0;left:0;right:0;border-top:1px solid var(--line);border-bottom:0;padding-bottom:env(safe-area-inset-bottom)}
+ nav .wrap{padding:0;display:grid;grid-template-columns:repeat(5,minmax(0,1fr))}
+ nav a{flex-direction:column;gap:2px;padding:7px 2px 6px;font-size:.72rem;border-bottom:0;border-top:3px solid transparent;justify-content:center;min-height:58px;text-align:center}
+ nav a[aria-current=page]{border-top-color:var(--coral);color:var(--ink)}
+ nav .l{display:none}nav .s{display:block}
+ main{padding:14px 0 calc(96px + env(safe-area-inset-bottom))}
+ .disp{top:auto;bottom:calc(70px + env(safe-area-inset-bottom))}
+}
+.view{display:none}.view.on{display:block}
+/* leitura do dia */
+.today{display:grid;grid-template-columns:minmax(0,1fr);gap:24px}
+@media(min-width:1000px){.today{grid-template-columns:minmax(0,1.35fr) minmax(320px,1fr);align-items:start}.today aside{position:sticky;top:64px;max-height:calc(100vh - 80px);overflow:auto}}
+.dayhead{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:4px}
+.dayhead h2{font-size:clamp(1.8rem,6vw,2.8rem);margin-right:auto}
+.iconb{width:48px;height:48px;border-radius:12px;border:1px solid var(--line);background:var(--bg);font-size:1.4rem;line-height:1}
+.pill{border:1px solid var(--line);background:var(--bg);border-radius:999px;padding:8px 16px;min-height:44px;font-weight:600;font-size:.875rem}
+.pill[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+.sub{color:var(--mute);font-size:.95rem;margin:0 0 12px}
+.sea{background:var(--sea);border-radius:14px;padding:14px 16px;margin:6px 0 14px;border-left:5px solid var(--coral)}
+.sea .k{font-size:.78rem;font-weight:600;color:var(--coral-ink)}
+.sea h3{font-size:1.25rem;margin:2px 0 4px}
+.sea p{margin:0 0 8px;font-size:.95rem}
+.sea .soon{font-size:.85rem;color:var(--mute);margin-top:8px}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chip{display:inline-flex;align-items:center;min-height:40px;padding:6px 12px;border-radius:999px;border:1px solid var(--line);background:var(--bg);font-size:.875rem;font-weight:600;text-decoration:none}
+.blk{border-top:1px solid var(--line);padding-top:14px;margin-top:14px}
+.blk h3{font-size:1.3rem}
+.blk .meta{font-size:.875rem;color:var(--mute);margin:4px 0 8px}
+.blk .meta b{color:var(--coral-ink);font-weight:600}
+.psg{display:flex;align-items:center;gap:12px;padding:8px 0}
+.chk{flex:none;width:48px;height:48px;border-radius:12px;border:2px solid var(--line);background:var(--bg);display:grid;place-items:center;font-size:1.35rem;color:transparent}
+.chk[aria-checked=true]{background:var(--lapis2);border-color:var(--lapis2);color:#fff}
+.chk.half{border-color:var(--lapis2);color:var(--lapis2)}
+.psg .ref{font-size:1.2rem;font-weight:600;flex:1}
+.psg .ref small{display:block;font-size:.8rem;font-weight:400;color:var(--mute)}
+.read{flex:none;text-decoration:none;font-weight:600;font-size:.9rem;color:#fff;background:var(--coral-ink);border-radius:10px;padding:0 14px;min-height:44px;display:flex;align-items:center}
+.big{display:block;width:100%;margin-top:16px;padding:14px;border-radius:14px;border:0;background:var(--coral);color:#fff;font-weight:600;font-size:1.05rem;min-height:54px}
+.big.done{background:var(--card);color:var(--ink);border:1px solid var(--line)}
+.status{font-size:.85rem;color:var(--mute);margin-top:10px}
+.per{background:var(--card);border-radius:16px;padding:18px;border-top:6px solid var(--c)}
+.per h3{font-size:1.55rem}
+.per .dates{font-weight:600;color:var(--coral-ink);margin:6px 0 8px}
+.per p{margin:0 0 12px}
+.per h4{margin:16px 0 6px;font-size:.95rem}
+.par{list-style:none;margin:0;padding:0}
+.par li{display:grid;grid-template-columns:minmax(0,7.5em) minmax(0,1fr);gap:10px;padding:7px 0;border-top:1px solid var(--line);font-size:.95rem}
+.par li span{font-weight:600;color:var(--mute);font-size:.85rem}
+@media(max-width:420px){.par li{grid-template-columns:minmax(0,1fr);gap:0}}
+.note{font-size:.8rem;color:var(--mute);margin-top:10px}
+/* paralelos */
+.parh{font-size:1.45rem;margin:34px 0 4px}
+.parc{border:1px solid var(--line);border-radius:14px;padding:14px;margin-top:12px}
+.parc.c{border-style:dashed}
+.parc h4{margin:0 0 4px;font-size:1.05rem}.parc p{margin:0 0 10px;font-size:.95rem}
+.cols{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,9.5rem),1fr));gap:8px}
+.pcol{background:var(--card);border-radius:10px;padding:10px;display:grid;gap:4px;align-content:start}
+.pcol.here{outline:2px solid var(--coral)}
+.pcol span{font-size:.8rem;color:var(--mute)}
+.mini{display:inline-flex;align-items:center;min-height:40px;padding:6px 12px;border-radius:8px;border:1px solid var(--line);background:var(--bg);font-size:.875rem;font-weight:600;text-decoration:none}
+.bn{margin:0;padding-left:18px;font-size:.95rem}
+/* plano */
+.tools{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:12px}
+.tools input[type=search]{flex:1 1 14rem;font-size:max(16px,1rem);padding:10px 12px;border-radius:10px;border:1px solid var(--line);background:var(--bg);min-height:48px}
+.pg h3{font-size:1.25rem;margin:24px 0 4px;display:flex;gap:10px;align-items:center}
+.pg h3 i{width:12px;height:12px;border-radius:3px;background:var(--c);flex:none}
+.pd{font-size:.875rem;color:var(--mute);margin-bottom:6px}
+.row{display:flex;align-items:center;gap:12px;border-top:1px solid var(--line);padding:6px 4px}
+.row .chk{width:44px;height:44px;font-size:1.2rem}
+.row button.t{flex:1;text-align:start;border:0;background:none;padding:6px 0;min-height:48px}
+.row .t b{font-weight:600}
+.row .t span{display:block;font-size:.8rem;color:var(--mute)}
+.row.cur{background:color-mix(in srgb,var(--coral) 12%,transparent);border-radius:8px}
+.row .vv{font-size:.8rem;color:var(--mute);flex:none}
+@media(max-width:480px){.row .vv{display:none}}
+/* períodos */
+.plist{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,22rem),1fr));gap:14px}
+.pcard{border:1px solid var(--line);border-left:6px solid var(--c);border-radius:12px;padding:16px}
+.pcard h3{font-size:1.35rem}
+.bar{height:8px;border-radius:4px;background:var(--line);overflow:hidden;margin:10px 0}
+.bar i{display:block;height:100%;background:var(--c)}
+.pcard .pill{margin-top:6px}
+.cal{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,20rem),1fr));gap:10px;margin-bottom:28px}
+.calr{border:1px solid var(--line);border-radius:12px;padding:12px 14px}
+.calr b{display:block}
+.calr .when{font-size:.85rem;color:var(--coral-ink);font-weight:600}
+.calr .chips{margin-top:8px}
+h2.sec{font-size:1.6rem;margin:8px 0 6px}
+/* livros */
+.bbig{font-size:1.05rem}.bbig b{font:700 2.1rem/1.1 Literata,serif;color:var(--coral-ink)}
+.bsec{font-size:1.35rem;margin:26px 0 8px}
+.bgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,16rem),1fr));gap:8px;align-items:start}
+.brow{border:1px solid var(--line);border-radius:12px;overflow:hidden}
+.brow.st2{border-color:var(--lapis2)}
+.bt{width:100%;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 10px;text-align:start;border:0;background:none;padding:10px 12px;min-height:56px}
+.bt .bar{grid-column:1/-1;margin:4px 0 0;height:6px}.bt .bar i{background:var(--lapis2)}
+.bn1{font-weight:600}.bst{font-size:.8rem;font-weight:600;color:var(--mute)}
+.st2 .bst{color:var(--ok)}.st1 .bst{color:var(--coral-ink)}
+.bcap{grid-column:1/-1;font-size:.75rem;color:var(--mute)}
+.chs{display:grid;grid-template-columns:repeat(auto-fill,minmax(2.9rem,1fr));gap:6px;padding:10px 12px 12px;border-top:1px solid var(--line)}
+.ch{min-height:44px;border-radius:8px;border:1px solid var(--line);background:var(--bg);font-weight:600}
+.ch[aria-checked=true]{background:var(--lapis2);border-color:var(--lapis2);color:#fff}
+/* ajustes */
+.set{display:grid;gap:20px;max-width:680px}
+.set label{display:grid;gap:6px;font-weight:600}
+.set input,.set select,.set textarea{font-size:max(16px,1rem);padding:10px 12px;border-radius:10px;border:1px solid var(--line);background:var(--bg);min-height:48px;font-weight:400;width:100%}
+.set textarea{min-height:100px}
+.hint{font-weight:400;font-size:.875rem;color:var(--mute);margin:4px 0}
+.btns{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.warn{border-color:var(--coral-ink);color:var(--coral-ink)}
+/* tópicos recolhíveis */
+details.fold>summary{list-style:none;cursor:pointer;display:flex;align-items:center;gap:10px;min-height:48px;padding:4px 0}
+details.fold>summary::-webkit-details-marker{display:none}
+details.fold>summary>.sm{flex:1;min-width:0}
+details.fold>summary::after{content:"";flex:none;width:10px;height:10px;border-right:2.5px solid var(--mute);border-bottom:2.5px solid var(--mute);transform:rotate(45deg);margin:0 8px 5px 4px}
+details.fold[open]>summary::after{transform:rotate(225deg);margin:5px 8px 0 4px}
+details.fold>summary:hover::after{border-color:var(--coral-ink)}
+.cnt{display:inline-block;font:600 .75rem Inter,sans-serif;color:var(--mute);background:var(--card);border-radius:999px;padding:2px 8px;margin-left:6px;vertical-align:middle}
+.parc>summary h4{margin:0}
+.parc[open]>summary{margin-bottom:4px}
+.blk>summary h3{font-size:1.3rem}.blk>summary .meta{margin:2px 0 0}
+.pg details.fold{border-top:1px solid var(--line)}
+.pg details.fold>summary h3{margin:10px 0 2px}
+.foldall{display:flex;gap:8px;flex-wrap:wrap}
+@media(prefers-reduced-motion:no-preference){.chk,.tl i,.bar i{transition:all .2s}details.fold>summary::after{transition:transform .2s}}
+</style>
+</head>
+<body>
+<header>
+ <div class="wrap">
+  <div class="top">
+   <h1>Bíblia em ordem cronológica</h1>
+   <button class="aa" id="aa" aria-expanded="false" aria-controls="disp" aria-label="Aparência: tema e tamanho da letra">Aa</button>
+  </div>
+  <div class="stats" id="stats"></div>
+  <div class="tl" id="tl" aria-label="Linha do tempo do plano"></div>
+  <div class="tlcap"><span id="tlnow">Carregando…</span><span id="tlsit"></span></div>
+ </div>
+</header>
+<div class="disp" id="disp" role="dialog" aria-label="Aparência">
+ <h4>Tema</h4>
+ <div class="seg" id="theme">
+  <button data-th="auto">Automático</button><button data-th="light">Diurno</button><button data-th="dark">Noturno</button>
+ </div>
+ <h4>Tamanho da letra</h4>
+ <div class="fsz"><button id="fminus" aria-label="Diminuir letra">A−</button><output id="fval">100%</output><button id="fplus" aria-label="Aumentar letra">A+</button></div>
+ <p class="prev">No princípio era o Verbo, e o Verbo estava com Deus.</p>
+ <p class="hint">Vale só para este aparelho: o celular e o PC podem ter letras diferentes.</p>
+</div>
+<nav><div class="wrap">
+ <a href="#hoje" data-v="hoje"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 5a2 2 0 0 1 2-2h13v16H6a2 2 0 0 0-2 2z"/><path d="M4 21V5"/></svg><span class="l">Leitura do dia</span><span class="s">Hoje</span></a>
+ <a href="#plano" data-v="plano"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 6h11M9 12h11M9 18h11"/><path d="m3 6 1.5 1.5L7 5M3 12l1.5 1.5L7 11M3 18l1.5 1.5L7 17"/></svg><span class="l">Plano completo</span><span class="s">Plano</span></a>
+ <a href="#livros" data-v="livros"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 4h4v16H4zM10 4h4v16h-4z"/><path d="m16 5 3.5-1 2.5 15.5-3.5 1z"/></svg><span class="l">Livros</span><span class="s">Livros</span></a>
+ <a href="#periodos" data-v="periodos"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg><span class="l">Períodos e calendário</span><span class="s">História</span></a>
+ <a href="#ajustes" data-v="ajustes"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M4.9 19.1 7 17M17 7l2.1-2.1"/></svg><span class="l">Ajustes</span><span class="s">Ajustes</span></a>
+</div></nav>
+<main class="wrap">
+ <section class="view" id="v-hoje">
+  <div class="today">
+   <div>
+    <div class="dayhead">
+     <h2 id="dtitle">Leitura 1</h2>
+     <button class="iconb" id="prev" aria-label="Leitura anterior">‹</button>
+     <button class="iconb" id="next" aria-label="Próxima leitura">›</button>
+     <button class="pill" id="gonext">Próxima não lida</button>
+    </div>
+    <div class="sub" id="dsub"></div>
+    <div id="dsea"></div>
+    <div id="dblocks"></div>
+    <button class="big" id="dmark">Marcar leitura como feita</button>
+    <div class="status" id="sync">Salvando neste aparelho…</div>
+    <div id="dpar"></div>
+   </div>
+   <aside id="dper"></aside>
+  </div>
+ </section>
+ <section class="view" id="v-plano">
+  <div class="tools">
+   <input type="search" id="q" placeholder="Buscar livro, assunto ou nº da leitura (ex.: Rute, 120)" aria-label="Buscar no plano">
+   <button class="pill" id="hide" aria-pressed="false">Ocultar lidas</button>
+   <button class="pill" id="jump">Ir para a próxima</button>
+   <button class="pill" id="pclose">Recolher tudo</button>
+   <button class="pill" id="popen">Expandir tudo</button>
+  </div>
+  <div id="plist"></div>
+ </section>
+ <section class="view" id="v-livros">
+  <div id="bsum"></div>
+  <div id="blist"></div>
+  <p class="note">Toque num livro para ver os capítulos e marcar um a um, inclusive leituras feitas fora do plano.</p>
+ </section>
+ <section class="view" id="v-periodos">
+  <details class="fold" data-k="tab:cal" open><summary><div class="sm"><h2 class="sec">Leituras do calendário</h2></div></summary>
+  <p class="sub">Textos ligados às datas do ano cristão e às festas bíblicas. As datas móveis (Páscoa, Pentecostes, festas judaicas) são calculadas para cada ano. Quando chega a época, a leitura aparece também na tela do dia.</p>
+  <div class="cal" id="cal"></div>
+  </details>
+  <details class="fold" data-k="tab:per" open><summary><div class="sm"><h2 class="sec">Períodos da história bíblica</h2></div></summary>
+  <p class="sub">Cada leitura do plano pertence a um destes períodos. As datas antigas seguem a cronologia bíblica tradicional e são aproximadas; quando os estudiosos divergem, isso está indicado.</p>
+  <div class="plist" id="perlist"></div>
+  </details>
+ </section>
+ <section class="view" id="v-ajustes">
+  <div class="set">
+   <label>Data de início do plano
+    <input type="date" id="start">
+    <span class="hint">Define qual é a leitura “de hoje” e se você está em dia. Mudar a data não apaga nada do que já foi marcado.</span>
+   </label>
+   <label>Ritmo de leitura
+    <select id="wk"><option value="7">Todos os dias (365 leituras)</option><option value="5">Segunda a sexta, livre no fim de semana (260 leituras)</option></select>
+    <span class="hint" id="wkinfo"></span>
+    <span class="hint">As marcações são guardadas por capítulo: trocar o ritmo não perde nada.</span>
+   </label>
+   <label>Versão da Bíblia para o botão “Ler”
+    <select id="ver"></select>
+    <span class="hint">Os links abrem o capítulo no site bible.com (YouVersion).</span>
+   </label>
+   <div>
+    <strong>Instalar como aplicativo</strong>
+    <p class="hint" id="instmsg">Abra pelo navegador do aparelho e adicione à tela inicial: o app ganha ícone próprio e abre em tela cheia.</p>
+    <div class="btns"><button class="pill" id="install" hidden>Instalar agora</button></div>
+    <ul class="hint" style="padding-left:18px;margin:6px 0 0">
+     <li><b>Android (Chrome):</b> menu ⋮ › Instalar app (ou Adicionar à tela inicial).</li>
+     <li><b>iPhone e iPad (Safari):</b> botão Compartilhar › Adicionar à Tela de Início.</li>
+     <li><b>PC (Chrome ou Edge):</b> ícone de instalar na barra de endereço, ou menu › Instalar.</li>
+    </ul>
+   </div>
+   <div>
+    <strong>Sincronização</strong>
+    <p class="hint" id="syncinfo">Verificando…</p>
+   </div>
+   <div>
+    <strong>Cópia de segurança</strong>
+    <p class="hint">Copie o texto do backup e guarde onde quiser. Para restaurar, cole-o abaixo.</p>
+    <div class="btns"><button class="pill" id="copy">Copiar backup</button></div>
+    <label style="margin-top:10px">Restaurar backup
+     <textarea id="imp" placeholder="Cole aqui o texto do backup"></textarea>
+    </label>
+    <div class="btns" style="margin-top:8px"><button class="pill" id="doimp">Restaurar</button><span class="hint" id="impmsg"></span></div>
+   </div>
+   <div>
+    <strong>Recomeçar</strong>
+    <p class="hint">Apaga todas as marcações, em todos os aparelhos.</p>
+    <button class="pill warn" id="reset">Zerar progresso</button>
+   </div>
+  </div>
+ </section>
+</main>
+<script>
+const PLAN = __PLAN__;
+const OFFLINE = __OFFLINE__;
+</script>
+<script>
+{
+const PER = [
+ {id:"P1",n:"Origens",d:"Antes da história escrita",s:"Da criação ao dilúvio e à torre de Babel. O texto não dá datas; os paralelos mostram como o mundo antigo começou a se organizar.",x:[
+  ["c. 3500 a.C.","Surgem as primeiras cidades na Suméria, como Uruk."],
+  ["c. 3200 a.C.","Invenção da escrita cuneiforme e dos hieróglifos egípcios."],
+  ["c. 2560 a.C.","Construção da Grande Pirâmide de Gizé."],
+  ["c. 2100 a.C.","A Epopeia de Gilgamesh registra uma tradição mesopotâmica de dilúvio."]]},
+ {id:"P2",n:"Patriarcas",d:"c. 2100–1805 a.C.",s:"Deus chama Abraão e faz aliança com sua família: Isaque, Jacó e José. Jó é lido aqui porque seu ambiente (riqueza em rebanhos, o patriarca como sacerdote da família) é dessa época.",x:[
+  ["c. 2112–2004 a.C.","Terceira Dinastia de Ur: Ur, cidade de origem de Abraão, no auge."],
+  ["c. 2050–1710 a.C.","Médio Império do Egito."],
+  ["c. 1792–1750 a.C.","Hamurábi reina na Babilônia e publica seu código de leis."],
+  ["c. 1650 a.C.","Os hicsos, povos semitas, passam a governar o norte do Egito."]]},
+ {id:"P3",n:"Êxodo e deserto",d:"c. 1446–1406 a.C. (data antiga; muitos preferem c. 1260 a.C.)",s:"Israel sai do Egito, recebe a Lei no Sinai, constrói o tabernáculo e passa 40 anos no deserto até as planícies de Moabe.",x:[
+  ["c. 1479–1425 a.C.","Tutmés III leva o Novo Império egípcio ao auge."],
+  ["c. 1427–1401 a.C.","Amenhotep II, possível faraó do êxodo pela data antiga."],
+  ["c. 1353–1336 a.C.","Aquenáton e as cartas de Amarna."],
+  ["1279–1213 a.C.","Ramsés II, faraó do êxodo pela data tardia."],
+  ["c. 1208 a.C.","Estela de Merneptá: primeira menção a “Israel” fora da Bíblia."]]},
+ {id:"P4",n:"Conquista e juízes",d:"c. 1406–1050 a.C.",s:"Josué conduz a entrada em Canaã; depois vêm séculos de ciclos de infidelidade, opressão e livramento pelos juízes. Rute se passa nessa época.",x:[
+  ["c. 1350 a.C.","Cartas de Amarna falam dos “habiru” agitando Canaã."],
+  ["c. 1200–1150 a.C.","Colapso da Idade do Bronze: cidades como Ugarite são destruídas."],
+  ["c. 1177 a.C.","Ramsés III enfrenta os Povos do Mar; os filisteus se fixam no litoral."],
+  ["c. 1200 a.C.","Época tradicional da Guerra de Troia."],
+  ["c. 1046 a.C.","A dinastia Zhou substitui a Shang na China."]]},
+ {id:"P5",n:"Samuel e Saul",d:"c. 1105–1010 a.C.",s:"Samuel é o último juiz; o povo pede um rei e Saul é ungido. Davi surge, vence Golias e foge de Saul.",x:[
+  ["c. 1100–1000 a.C.","Os fenícios difundem o alfabeto que dará origem ao grego e ao latino."],
+  ["c. 1069 a.C.","Fim do Novo Império: o Egito se divide e enfraquece."],
+  ["Idade do Ferro","Os filisteus dominam o ferro, como relata 1Sm 13.19-22."],
+  ["c. 1000 a.C.","A cultura olmeca floresce no México."]]},
+ {id:"P6",n:"Davi",d:"c. 1010–970 a.C.",s:"Davi reina em Hebrom e depois em Jerusalém; a arca chega à cidade e Deus promete a Davi um trono eterno. Os salmos são lidos junto dos episódios a que se ligam.",x:[
+  ["c. 980–947 a.C.","Hirão, rei de Tiro, aliado de Davi e de Salomão."],
+  ["Séc. XI–X a.C.","Assíria e Egito estão fracos, o que abre espaço para um reino forte em Israel."],
+  ["Séc. IX a.C.","A estela de Tel Dã, achada em 1993, menciona a “casa de Davi”."],
+  ["c. 1000 a.C.","Na Índia, hinos do Rigveda estão sendo compostos."]]},
+ {id:"P7",n:"Salomão",d:"c. 970–931 a.C.",s:"Salomão pede sabedoria, constrói o templo e alcança grande riqueza, mas se desvia no fim da vida. Provérbios, Cânticos e Eclesiastes ficam aqui.",x:[
+  ["Séc. X a.C.","Navios fenícios dominam o comércio no Mediterrâneo."],
+  ["Séc. X a.C.","O reino de Sabá, no sul da Arábia, controla a rota do incenso."],
+  ["c. 943–922 a.C.","Sisaque (Sheshonq I) no Egito; invade Judá por volta de 925 a.C. (1Rs 14.25)."],
+  ["Séc. X a.C.","Calendário de Gezer, uma das inscrições hebraicas mais antigas."]]},
+ {id:"P8",n:"Reino dividido",d:"931–722 a.C.",s:"O reino se parte em Israel (norte) e Judá (sul). Elias e Eliseu enfrentam a idolatria; Jonas, Amós, Oseias, Isaías e Miqueias profetizam até a queda de Samaria.",x:[
+  ["853 a.C.","Batalha de Qarqar: Acabe luta contra Salmaneser III (registro assírio)."],
+  ["c. 841 a.C.","Obelisco Negro mostra Jeú prostrado diante de Salmaneser III."],
+  ["c. 840 a.C.","Estela de Mesa, rei de Moabe (2Rs 3)."],
+  ["776 a.C.","Primeiros Jogos Olímpicos na Grécia."],
+  ["753 a.C.","Fundação de Roma, segundo a tradição."],
+  ["c. 750 a.C.","Homero compõe a Ilíada e a Odisseia."],
+  ["745–727 a.C.","Tiglate-Pileser III (Pul) expande o Império Assírio."]]},
+ {id:"P9",n:"Judá até a queda",d:"722–586 a.C.",s:"Judá resiste sozinho: Ezequias e Josias fazem reformas, mas Manassés e os últimos reis levam o povo ao juízo. Jeremias acompanha os anos finais até a destruição de Jerusalém.",x:[
+  ["701 a.C.","Prisma de Senaqueribe: Ezequias “preso como um pássaro na gaiola”; túnel de Siloé."],
+  ["668–627 a.C.","Assurbanipal reúne a grande biblioteca de Nínive."],
+  ["612 a.C.","Nínive cai diante de babilônios e medos, como Naum anunciou."],
+  ["605 a.C.","Batalha de Carquemis: Nabucodonosor vence o Egito."],
+  ["c. 600 a.C.","Tales de Mileto e o início da filosofia grega."],
+  ["594 a.C.","Reformas de Sólon em Atenas."]]},
+ {id:"P10",n:"Exílio na Babilônia",d:"605–539 a.C.",s:"Deportações em 605, 597 e 586 a.C. Ezequiel e Daniel servem a Deus longe da terra; o povo lamenta e espera a restauração.",x:[
+  ["604–562 a.C.","Nabucodonosor II reconstrói a Babilônia; Porta de Ishtar."],
+  ["c. 592 a.C.","Tabletes babilônicos registram rações para o rei Joaquim (2Rs 25.27-30)."],
+  ["551 a.C.","Nasce Confúcio, na China."],
+  ["Séc. VI–V a.C.","Sidarta Gautama, o Buda, na Índia."],
+  ["550 a.C.","Ciro, o Grande, funda o Império Persa."],
+  ["539 a.C.","A Babilônia cai diante de Ciro (Dn 5); Cilindro de Ciro."]]},
+ {id:"P11",n:"Retorno e restauração",d:"538–430 a.C.",s:"Sob os persas, os judeus voltam, reconstroem o templo (Ageu, Zacarias) e os muros (Neemias). Ester se passa na corte persa. Malaquias fecha o Antigo Testamento.",x:[
+  ["522–486 a.C.","Dario I organiza o império e constrói Persépolis."],
+  ["509 a.C.","Roma se torna república."],
+  ["490 a.C.","Batalha de Maratona."],
+  ["486–465 a.C.","Xerxes I, o Assuero de Ester; Termópilas e Salamina em 480 a.C."],
+  ["447–432 a.C.","A Atenas de Péricles constrói o Partenon."],
+  ["c. 470–399 a.C.","Sócrates; Heródoto escreve suas Histórias."]]},
+ {id:"P12",n:"Entre os testamentos",d:"430–5 a.C. (sem leitura)",s:"Cerca de 400 anos sem livros proféticos. Gregos e depois romanos dominam a Judeia; surgem fariseus, saduceus e a sinagoga, o cenário que encontramos nos evangelhos.",x:[
+  ["333–323 a.C.","Alexandre, o Grande, conquista a Pérsia e a Judeia."],
+  ["c. 250 a.C.","Tradução do Antigo Testamento para o grego: a Septuaginta."],
+  ["167–164 a.C.","Revolta dos Macabeus e rededicação do templo (Hanucá)."],
+  ["63 a.C.","Pompeu toma Jerusalém: começa o domínio romano."],
+  ["37–4 a.C.","Herodes, o Grande; reforma do templo a partir de 20 a.C."],
+  ["27 a.C.","Augusto se torna o primeiro imperador romano."]]},
+ {id:"P13",n:"Vida de Jesus",d:"c. 6 a.C.–30 d.C. (ou 33 d.C.)",s:"Os quatro evangelhos lidos em harmonia, por episódios: nascimento, ministério na Galileia, viagem a Jerusalém, paixão e ressurreição.",x:[
+  ["27 a.C.–14 d.C.","Augusto, o imperador do recenseamento de Lc 2."],
+  ["14–37 d.C.","Tibério (Lc 3.1)."],
+  ["26–36 d.C.","Pôncio Pilatos governa a Judeia; inscrição com seu nome achada em Cesareia em 1961."],
+  ["18–36 d.C.","Caifás, sumo sacerdote; um ossuário com seu nome foi achado em 1990."],
+  ["Séc. I","Dinastia Han na China; a Rota da Seda liga Oriente e Ocidente."]]},
+ {id:"P14",n:"Igreja primitiva",d:"30–46 d.C.",s:"Pentecostes, a igreja em Jerusalém, a perseguição que espalha o evangelho e a conversão de Saulo. Tiago, provavelmente a primeira carta do NT.",x:[
+  ["37–41 d.C.","Calígula, imperador."],
+  ["41–54 d.C.","Cláudio, imperador."],
+  ["43 d.C.","Roma invade a Britânia."],
+  ["44 d.C.","Morte de Herodes Agripa I (At 12), também narrada por Josefo."],
+  ["c. 46 d.C.","Fome no tempo de Cláudio (At 11.28)."]]},
+ {id:"P15",n:"Viagens de Paulo",d:"46–62 d.C.",s:"As três viagens missionárias e a prisão de Paulo, com cada carta lida no ponto de Atos em que foi escrita.",x:[
+  ["49 d.C.","Cláudio expulsa os judeus de Roma (At 18.2; também em Suetônio)."],
+  ["51–52 d.C.","Gálio, procônsul da Acaia (inscrição de Delfos): data a estada de Paulo em Corinto."],
+  ["54–68 d.C.","Nero, imperador."],
+  ["c. 60 d.C.","Revolta de Boudica na Britânia."]]},
+ {id:"P16",n:"Últimas cartas e Apocalipse",d:"62–95 d.C.",s:"As cartas finais de Paulo, Pedro, Judas, Hebreus, as cartas de João e o Apocalipse, num tempo de perseguição.",x:[
+  ["64 d.C.","Grande incêndio de Roma e perseguição de Nero aos cristãos."],
+  ["66–70 d.C.","Guerra judaica; o templo é destruído em 70 d.C."],
+  ["73/74 d.C.","Queda de Massada."],
+  ["79 d.C.","O Vesúvio soterra Pompeia."],
+  ["80 d.C.","Inauguração do Coliseu."],
+  ["81–96 d.C.","Domiciano; a tradição situa o exílio de João em Patmos nessa época."]]}
+];
+const COL = ["#8a6fd1","#c9873a","#c4513f","#9a7b2f","#5d7f3a","#2f8f7a","#2c7fb8","#4a5fc1","#7b4fb5","#b0477f","#d0613a","#8c8c8c","#e04a3a","#d98a1f","#3a9a6a","#3f6fd8"];
+PER.forEach((p,i)=>p.c=COL[i]);
+const PI = Object.fromEntries(PER.map((p,i)=>[p.id,i]));
+const VERS = [["NVI",129],["ARA",1608],["ARC",212],["NAA",1840],["NVT",1930]];
+// como cada livro conta a história (para a leitura paralela)
+const BNOTE = {
+ 8:"Samuel: a perspectiva profética, com a vida pessoal de Davi, pecados incluídos.",9:"Samuel: a perspectiva profética, com a vida pessoal de Davi, pecados incluídos.",
+ 10:"Reis: escrito no exílio, explica por que Israel e Judá caíram; acompanha os dois reinos e os profetas Elias e Eliseu.",11:"Reis: escrito no exílio, explica por que Israel e Judá caíram; acompanha os dois reinos e os profetas Elias e Eliseu.",
+ 12:"Crônicas: escrito depois do retorno, para encorajar; foca em Judá, na linhagem de Davi, no templo e no culto.",13:"Crônicas: escrito depois do retorno, para encorajar; foca em Judá, na linhagem de Davi, no templo e no culto.",
+ 18:"Salmos: a oração e o louvor de quem viveu esses fatos.",22:"Isaías: o profeta que viveu na corte de Ezequias e viu além, até o Servo do Senhor.",23:"Jeremias: o profeta que viveu por dentro a queda de Jerusalém.",
+ 39:"Mateus: escreve a judeus; Jesus é o Rei-Messias que cumpre as Escrituras; ensino reunido em cinco grandes discursos.",
+ 40:"Marcos: o mais curto e rápido (“logo”, “imediatamente”); Jesus em ação, o Servo; provavelmente as memórias de Pedro.",
+ 41:"Lucas: pesquisa cuidadosa de testemunhas; destaca os pobres, as mulheres, a oração e o Espírito Santo.",
+ 42:"João: escrito por último; sinais e longos discursos que revelam quem Jesus é; mostra o ministério na Judeia e três Páscoas.",
+ 43:"Atos: continuação de Lucas; a expansão do evangelho de Jerusalém a Roma."
+};
+const B = PLAN.books, V = PLAN.verses, BL = PLAN.blocks;
+const TOTV = V.flat().reduce((a,b)=>a+b,0);
+const $ = i=>document.getElementById(i);
+const esc = s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const norm = s=>String(s).toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"");
+const MES = ["jan","fev","mar","abr","mai","jun","jul","ago","set","out","nov","dez"];
+const SEM = ["dom","seg","ter","qua","qui","sex","sáb"];
+const KEYLS = "biblia-crono-v2";
+
+// S.r[livro] = capítulos lidos; S.dirty = documentos ainda não enviados à nuvem
+let S = {cfg:{start:"2027-01-01",ver:"NVI",wk:"7"}, r:{}, dirty:{}};
+try{const j=JSON.parse(localStorage.getItem(KEYLS)||"null"); if(j&&j.r){S.r=j.r; S.cfg=Object.assign(S.cfg,j.cfg||{}); S.dirty=j.dirty||{};}}catch(e){}
+const saveLocal=()=>{try{localStorage.setItem(KEYLS,JSON.stringify(S))}catch(e){}};
+
+let D, N, chDay, dates, cur = 1, hideRead = false, col = null, live = false, openBooks = new Set(), bookFilter = "all";
+function buildPlan(){
+ D = PLAN.plans[S.cfg.wk==="5"?"5":"7"]; N = D.length;
+ chDay = B.map(b=>new Array(b[3]+1).fill(0));
+ D.forEach((d,i)=>d[1].forEach(s=>{for(let c=s[1];c<=s[2];c++) chDay[s[0]][c]=i+1;}));
+ // datas de cada dia (pula sábado e domingo no plano de 5 dias)
+ const [y,m,dd]=String(S.cfg.start).split("-").map(Number);
+ let t=Date.UTC(y,(m||1)-1,dd||1); dates=[0];
+ while(dates.length<=N){ const w=new Date(t).getUTCDay(); if(S.cfg.wk!=="5"||(w>0&&w<6)) dates.push(t); t+=864e5; }
+}
+buildPlan();
+
+const todayUTC = ()=>{const t=new Date();return Date.UTC(t.getFullYear(),t.getMonth(),t.getDate())};
+const isWeekendOff = ()=>{const w=new Date(todayUTC()).getUTCDay(); return S.cfg.wk==="5"&&(w===0||w===6)};
+function dayOfToday(){ const t=todayUTC(); if(t<dates[1]) return 0; let n=0; for(let i=1;i<=N;i++){ if(dates[i]<=t) n=i; else break; } return t>dates[N]+864e5*3?N+1:n; }
+const fmtD = (n,long)=>{const d=new Date(dates[n]);return (long?SEM[d.getUTCDay()]+", ":"")+d.getUTCDate()+" "+MES[d.getUTCMonth()]+(long?" "+d.getUTCFullYear():"")};
+
+// ---- estado de leitura (por capítulo)
+const has = (b,c)=>(S.r[b]||[]).includes(c);
+function rangeState(b,c1,c2){ let k=0; for(let c=c1;c<=c2;c++) if(has(b,c)) k++; return k===0?0:k===c2-c1+1?2:1; }
+const segs = n=>D[n-1][1];
+const dayState = n=>{ const st=segs(n).map(s=>rangeState(s[0],s[1],s[2])); return st.every(x=>x===2)?2:st.some(x=>x>0)?1:0; };
+const isDone = n=>dayState(n)===2;
+const firstUnread = ()=>{for(let n=1;n<=N;n++)if(!isDone(n))return n;return N};
+const perOfDay = n=>[...new Set(segs(n).map(s=>BL[s[3]].p))].map(p=>PI[p]);
+function bookStat(b){ let rv=0, rc=0; const tv=V[b].reduce((a,x)=>a+x,0); (S.r[b]||[]).forEach(c=>{rv+=V[b][c-1]||0; rc++;}); return {rv,tv,rc,pct:rv/tv*100,st:rc===0?0:rc>=B[b][3]?2:1}; }
+
+// ---- nomes e links
+const refTxt = (b,c1,c2)=>B[b][3]===1?B[b][0]:B[b][0]+" "+c1+(c2>c1?"–"+c2:"");
+const refShort = (b,c1,c2)=>B[b][3]===1?B[b][1]:B[b][1]+" "+c1+(c2>c1?"–"+c2:"");
+const rTxt = (r,short)=>{ const b=B[r[0]], nm=short?b[1]:b[0];
+ if(!r[3]) return b[3]===1?nm:nm+" "+r[1]+(r[2]>r[1]?"–"+r[2]:"");
+ const ch=b[3]===1?"":r[1]+".";
+ return r[1]===r[2]? nm+" "+ch+r[3]+(r[4]>r[3]?"–"+r[4]:"") : nm+" "+r[1]+"."+r[3]+"–"+r[2]+"."+r[4]; };
+const linkR = r=>{ const v=verObj(); let p=B[r[0]][2]+"."+r[1]; if(r[3]&&r[1]===r[2]) p+="."+r[3]+(r[4]>r[3]?"-"+r[4]:""); else if(r[3]) p+="."+r[3]; return "https://www.bible.com/pt/bible/"+v[1]+"/"+p+"."+v[0]; };
+const verObj = ()=>VERS.find(v=>v[0]===S.cfg.ver)||VERS[0];
+const link = (b,c)=>{const v=verObj();return "https://www.bible.com/pt/bible/"+v[1]+"/"+B[b][2]+"."+c+"."+v[0]};
+
+// ---- gravação: local sempre; nuvem quando houver conexão (pendências ficam guardadas)
+const busy = {};
+function docVal(id){ if(id==="cfg") return {...S.cfg}; const b=+id.slice(1); const a=S.r[b]; return a&&a.length?{c:a,at:Date.now()}:null; }
+async function flush(id){
+ if(!col||busy[id]) return; busy[id]=true;
+ try{ while(S.dirty[id]){ const v=docVal(id); S.dirty[id]=0; if(v===null) await col.doc(id).delete(); else await col.doc(id).set(v); }
+  delete S.dirty[id]; saveLocal(); }
+ catch(e){ S.dirty[id]=1; saveLocal(); setSync(navigator.onLine===false?"Sem internet: marcações salvas neste aparelho; serão enviadas quando a conexão voltar.":"Não foi possível salvar na nuvem agora; ficou salvo neste aparelho e será reenviado."); }
+ busy[id]=false;
+}
+function mark(id){ S.dirty[id]=1; saveLocal(); flush(id); }
+const flushAll = ()=>Object.keys(S.dirty).forEach(flush);
+addEventListener("online",flushAll);
+function setChapters(list,on){ // list: [[livro,cap],...]
+ const touched=new Set();
+ list.forEach(([b,c])=>{ const a=new Set(S.r[b]||[]); on?a.add(c):a.delete(c); S.r[b]=[...a].sort((x,y)=>x-y); if(!S.r[b].length) delete S.r[b]; touched.add(b); });
+ touched.forEach(b=>mark("b"+b)); renderAll();
+}
+const chOfRange = (b,c1,c2)=>{const l=[];for(let c=c1;c<=c2;c++)l.push([b,c]);return l};
+function toggleSeg(n,i){ const s=segs(n)[i]; setChapters(chOfRange(s[0],s[1],s[2]), rangeState(s[0],s[1],s[2])!==2); }
+function toggleDay(n){ const on=!isDone(n); setChapters(segs(n).flatMap(s=>chOfRange(s[0],s[1],s[2])),on); }
+function setCfg(k,v){ S.cfg[k]=v; mark("cfg"); if(k!=="ver"){ buildPlan(); cur=Math.min(cur,N); } renderAll(); }
+
+// ---- tópicos recolhíveis (estado guardado por aparelho)
+let FOLD={}, foldUser=0; try{ FOLD=JSON.parse(localStorage.getItem("biblia-crono-fold2")||"{}"); }catch(e){}
+for(const ev of ["click","keydown"]) document.addEventListener(ev,e=>{ if(e.target.closest&&e.target.closest("details.fold>summary")) foldUser=Date.now(); },true);
+const isOpen=(k,def)=>k in FOLD?FOLD[k]:def;
+const det=(k,def,sum,body,cls="",force)=>`<details class="fold ${cls}" data-k="${esc(k)}"${force?" data-force":""}${force||isOpen(k,def)?" open":""}><summary><div class="sm">${sum}</div></summary>${body}</details>`;
+document.addEventListener("toggle",e=>{ const d=e.target; if(!d.dataset||!d.dataset.k||"force" in d.dataset||Date.now()-foldUser>1500) return; if(FOLD[d.dataset.k]===d.open) return; FOLD[d.dataset.k]=d.open; try{localStorage.setItem("biblia-crono-fold2",JSON.stringify(FOLD))}catch(x){} },true);
+function foldAll(scope,open){ foldUser=Date.now(); $(scope).querySelectorAll("details.fold").forEach(d=>{ d.open=open; }); }
+
+// ---- desenho
+function chk(state,attrs,label){ return `<button class="chk${state===1?" half":""}" role="checkbox" aria-checked="${state===2}" ${attrs} aria-label="${esc(label)}">${state===1?"–":"✓"}</button>`; }
+function renderHead(){
+ let rv=0, bc=0; B.forEach((_,b)=>{const s=bookStat(b); rv+=s.rv; if(s.st===2) bc++;});
+ let dd=0; for(let n=1;n<=N;n++) if(isDone(n)) dd++;
+ const pct=rv/TOTV*100;
+ $("stats").innerHTML=`<span><b>${pct.toFixed(pct<10?1:0)}%</b>da Bíblia</span><span><b>${dd}</b>de ${N} leituras</span><span><b>${bc}</b>de 66 livros</span>`;
+ const tot=PER.map(()=>[0,0]); for(let n=1;n<=N;n++){ const p=perOfDay(n)[0]; tot[p][0]++; if(isDone(n)) tot[p][1]++; }
+ $("tl").innerHTML=PER.map((p,i)=>tot[i][0]?`<button style="flex:${tot[i][0]};--c:${p.c}" data-per="${i}" title="${esc(p.n)} · ${tot[i][1]}/${tot[i][0]}" aria-label="${esc(p.n)}: ${tot[i][1]} de ${tot[i][0]} leituras feitas"><i style="width:${tot[i][1]/tot[i][0]*100}%"></i></button>`:"").join("")+`<span class="mk" style="left:calc(${(cur-.5)/N*100}% - 1px)"></span>`;
+ const pc=PER[perOfDay(cur)[0]];
+ $("tlnow").textContent="Leitura "+cur+": "+pc.n+" · "+pc.d;
+ const td=dayOfToday(), fu=firstUnread(); let sit;
+ if(td<1) sit="O plano começa em "+fmtD(1,true).replace(/^\S+, /,"");
+ else if(dd>=N) sit="Plano concluído!";
+ else if(td>N) sit="Prazo do plano encerrado: "+(N-dd)+" leituras restantes";
+ else { const late=td-fu+1; sit = late<=0?(-late+1)+" leitura"+(-late+1>1?"s":"")+" adiantado": late===1&&!isDone(td)?"Em dia: falta a de hoje": late+" leituras atrasado"; if(late===1&&isDone(td)) sit="Em dia"; if(isWeekendOff()) sit+=" · fim de semana livre"; }
+ $("tlsit").textContent=sit;
+}
+function renderDay(){
+ const n=cur, sg=segs(n), td=dayOfToday();
+ $("dtitle").textContent="Leitura "+n;
+ $("dsub").textContent=fmtD(n,true)+(n===td?(isWeekendOff()?" · última leitura antes do fim de semana":" · hoje"):"")+" · "+D[n-1][0]+" versículos";
+ const groups=[]; sg.forEach((s,i)=>{ const g=groups[groups.length-1]; if(g&&g.b===s[3]) g.it.push([s,i]); else groups.push({b:s[3],it:[[s,i]]}); });
+ $("dblocks").innerHTML=groups.map(g=>{ const bl=BL[g.b], p=PER[PI[bl.p]];
+  return det("blk:"+g.b,true,`<h3>${esc(bl.l)}</h3><div class="meta"><b>${esc(bl.d)}</b> · ${esc(p.n)}</div>`,
+  g.it.map(([s,i])=>`<div class="psg">${chk(rangeState(s[0],s[1],s[2]),`data-seg="${i}"`,"Marcar "+refTxt(s[0],s[1],s[2])+" como lido")}<div class="ref">${esc(refTxt(s[0],s[1],s[2]))}<small>${s[4]} versículos</small></div><a class="read" href="${link(s[0],s[1])}" target="_blank" rel="noopener">Ler ↗</a></div>`).join(""),"blk"); }).join("");
+ const dn=isDone(n);
+ $("dmark").textContent=dn?"Lido ✓ (toque para desmarcar)":"Marcar leitura como feita";
+ $("dmark").classList.toggle("done",dn);
+ $("dpar").innerHTML=parHTML(n);
+ $("dsea").innerHTML=seasonHTML();
+ $("dper").innerHTML=perOfDay(n).map(pi=>perCard(PER[pi])).join("");
+}
+function parHTML(n){
+ const inDay=new Set(); segs(n).forEach(s=>{for(let c=s[1];c<=s[2];c++) inDay.add(s[0]+":"+c);});
+ const touches=r=>{for(let c=r[1];c<=r[2];c++) if(inDay.has(r[0]+":"+c)) return true; return false;};
+ const hit=PLAN.pars.filter(p=>p[2].some(touches));
+ if(!hit.length) return "";
+ const card=p=>det("par:"+p[0],p[3]!=="C",`<h4>${esc(p[0])}<span class="cnt">${p[2].length} textos</span></h4>`,`<p>${esc(p[1])}</p><div class="cols">${p[2].map(r=>{ const st=rangeState(r[0],r[1],r[2]), here=touches(r), dn=chDay[r[0]][r[1]];
+   return `<div class="pcol${here?" here":""}"><b>${esc(rTxt(r))}</b><span>${here?"nesta leitura":"leitura "+dn}${st===2?" · lido ✓":st===1?" · em parte":""}</span><div class="btns">${here?"":`<button class="mini" data-open="${dn}">Ir</button>`}<a class="mini" href="${linkR(r)}" target="_blank" rel="noopener">Ler ↗</a></div></div>`; }).join("")}</div>`,"parc"+(p[3]==="C"?" c":""));
+ const P=hit.filter(p=>p[3]!=="C"), C=hit.filter(p=>p[3]==="C");
+ const books=new Set(); P.forEach(p=>p[2].forEach(r=>books.add(r[0])));
+ const notes=[...new Set([...books].map(b=>BNOTE[b]).filter(Boolean))];
+ return (P.length?det("sec:par",true,`<h3 class="parh">Leitura paralela<span class="cnt">${P.length}</span></h3>`,`<p class="sub">Outros relatos dos mesmos fatos. Compare o que cada um acrescenta.</p>`+P.map(card).join("")+
+   (notes.length?det("sec:bnote",true,"<h4>Como cada livro conta</h4>",`<ul class="bn">${notes.map(t=>`<li>${esc(t)}</li>`).join("")}</ul>`,"parc"):"")):"")+
+  (C.length?det("sec:comp",true,`<h3 class="parh">Leitura complementar<span class="cnt">${C.length}</span></h3>`,`<p class="sub">Textos de outras épocas que falam do mesmo tema: a criação, o que havia antes dela, as promessas sobre Jesus e como se cumpriram. Toque num tema para abrir.</p>`+C.map(card).join("")):"");
+}
+function perCard(p){
+ return `<div class="per" style="--c:${p.c}">`+det("per:about",true,`<h3>${esc(p.n)}</h3><div class="dates">${esc(p.d)}</div>`,`<p>${esc(p.s)}</p>`+det("per:world",true,"<h4>Enquanto isso, no mundo</h4>",`<ul class="par">${p.x.map(x=>`<li><span>${esc(x[0])}</span>${esc(x[1])}</li>`).join("")}</ul><div class="note">Datas antigas são aproximadas.</div>`))+`</div>`;
+}
+function renderPlan(){
+ const q=norm($("q").value.trim()), nq=/^\d+$/.test(q)?+q:0, td=dayOfToday();
+ // "Mt 26", "mateus 26", "jo 3": vai direto à leitura que contém o capítulo
+ let only=0; const m=q.match(/^(.+?)\s*(\d+)$/);
+ if(m&&!nq){ const raw=($("q").value.trim().toLowerCase().match(/^(.+?)\s*\d+$/)||[])[1];
+  let bk=B.findIndex(b=>b[1].toLowerCase()===raw||b[0].toLowerCase()===raw); if(bk<0) bk=B.findIndex(b=>norm(b[1])===m[1]||norm(b[0])===m[1]); if(bk>=0&&+m[2]>=1&&+m[2]<=B[bk][3]) only=chDay[bk][+m[2]]; }
+ let html="", last=-1; const groups=[];
+ for(let n=1;n<=N;n++){
+  const ds=dayState(n);
+  if(hideRead&&ds===2&&!only) continue;
+  if(only){ if(n!==only) continue; }
+  else if(q){ const txt=norm(segs(n).map(s=>refTxt(s[0],s[1],s[2])+" "+refShort(s[0],s[1],s[2])+" "+BL[s[3]].l).join(" ")); if(!(nq?n===nq:txt.includes(q))) continue; }
+  const pi=perOfDay(n)[0];
+  if(pi!==last){ if(last>=0) groups.push([last,html]); html=""; last=pi; }
+  html+=`<div class="row${n===td?" cur":""}">${chk(ds,`data-day="${n}"`,"Leitura "+n+" feita")}<button class="t" data-open="${n}"><b>${n}</b> · ${fmtD(n)} — ${esc(segs(n).map(s=>refShort(s[0],s[1],s[2])).join("; "))}<span>${esc(BL[segs(n)[0][3]].l)}</span></button><span class="vv">${D[n-1][0]} v.</span></div>`;
+ }
+ if(last>=0) groups.push([last,html]);
+ const tot=PER.map(()=>[0,0]); for(let n=1;n<=N;n++){ const p=perOfDay(n)[0]; tot[p][0]++; if(isDone(n)) tot[p][1]++; }
+ const force=!!q, curP=perOfDay(Math.min(Math.max(td,1),N))[0];
+ $("plist").innerHTML=`<div class="pg">${groups.map(([pi,h])=>{ const p=PER[pi]; return det("plan:"+p.id,pi===curP||pi===perOfDay(firstUnread())[0],`<h3 style="--c:${p.c}"><i></i>${esc(p.n)}<span class="cnt">${tot[pi][1]}/${tot[pi][0]}</span></h3><div class="pd">${esc(p.d)}</div>`,h,"",force); }).join("")||'<p class="sub">Nada encontrado.</p>'}</div>`;
+}
+function renderBooks(){
+ const st=B.map((_,b)=>bookStat(b));
+ const cnt=[0,0,0]; st.forEach(s=>cnt[s.st]++);
+ let rv=0; st.forEach(s=>rv+=s.rv);
+ $("bsum").innerHTML=`<div class="bbig"><b>${(rv/TOTV*100).toFixed(1)}%</b> da Bíblia lida · ${rv.toLocaleString("pt-BR")} de ${TOTV.toLocaleString("pt-BR")} versículos</div><div class="bar"><i style="width:${rv/TOTV*100}%;background:var(--lapis2)"></i></div>`+
+  `<div class="btns">${[["all","Todos",66],["2","Completos",cnt[2]],["1","Parciais",cnt[1]],["0","Não lidos",cnt[0]]].map(f=>`<button class="pill" data-bf="${f[0]}" aria-pressed="${bookFilter===f[0]}">${f[1]} · ${f[2]}</button>`).join("")}</div>`;
+ const sect=(title,a,z)=>{ let h=""; for(let b=a;b<z;b++){ const s=st[b]; if(bookFilter!=="all"&&+bookFilter!==s.st) continue;
+   const lbl=s.st===2?"Completo":s.st===1?"Parcial · "+s.pct.toFixed(0)+"%":"Não lido";
+   h+=`<div class="brow st${s.st}"><button class="bt" data-book="${b}" aria-expanded="${openBooks.has(b)}"><span class="bn1">${esc(B[b][0])}</span><span class="bst">${lbl}</span><span class="bar"><i style="width:${s.pct}%"></i></span><span class="bcap">${s.rc} de ${B[b][3]} cap.</span></button>`+
+   (openBooks.has(b)?`<div class="chs">${Array.from({length:B[b][3]},(_,k)=>k+1).map(c=>`<button class="ch" role="checkbox" aria-checked="${has(b,c)}" data-ch="${b}:${c}" title="Leitura ${chDay[b][c]}">${c}</button>`).join("")}<div class="btns" style="grid-column:1/-1"><button class="mini" data-ball="${b}">${s.st===2?"Desmarcar livro":"Marcar livro inteiro"}</button><button class="mini" data-open="${chDay[b][1]}">Ir à primeira leitura</button></div></div>`:"")+`</div>`; }
+  return h?det("books:"+a,true,`<h3 class="bsec">${title}</h3>`,`<div class="bgrid">${h}</div>`):""; };
+ $("blist").innerHTML=sect("Antigo Testamento",0,39)+sect("Novo Testamento",39,66)||'<p class="sub">Nenhum livro nesse filtro.</p>';
+}
+function renderPeriods(){
+ const tot=PER.map(()=>[0,0,0]); for(let n=1;n<=N;n++){ const p=perOfDay(n)[0]; tot[p][0]++; if(isDone(n)) tot[p][1]++; if(!tot[p][2]) tot[p][2]=n; }
+ $("perlist").innerHTML=PER.map((p,i)=>`<div class="pcard" style="--c:${p.c}"><h3>${esc(p.n)}</h3><div class="pd" style="color:var(--coral-ink);font-weight:600">${esc(p.d)}</div><p style="margin:6px 0">${esc(p.s)}</p>`+
+  (tot[i][0]?`<div class="bar"><i style="width:${tot[i][1]/tot[i][0]*100}%"></i></div><div class="pd">${tot[i][1]} de ${tot[i][0]} leituras feitas · começa na leitura ${tot[i][2]}</div>`:`<div class="pd">Sem leitura própria: é o pano de fundo do Novo Testamento.</div>`)+
+  det("perw:"+p.id,false,`<span class="pd">Enquanto isso, no mundo</span>`,`<ul class="par">${p.x.map(x=>`<li><span>${esc(x[0])}</span>${esc(x[1])}</li>`).join("")}</ul>`)+
+  (tot[i][0]?`<button class="pill" data-open="${tot[i][2]}">Ir para a leitura ${tot[i][2]}</button>`:"")+`</div>`).join("");
+}
+function renderSettings(){
+ if(document.activeElement!==$("start")) $("start").value=S.cfg.start;
+ $("ver").innerHTML=VERS.map(v=>`<option value="${v[0]}"${v[0]===S.cfg.ver?" selected":""}>${v[0]}</option>`).join("");
+ $("wk").value=S.cfg.wk==="5"?"5":"7";
+ $("wkinfo").textContent=S.cfg.wk==="5"?`260 leituras de segunda a sexta, cerca de 120 versículos cada. Termina em ${fmtD(N,true).replace(/^\S+, /,"")}.`:`365 leituras, todos os dias, cerca de 85 versículos cada. Termina em ${fmtD(N,true).replace(/^\S+, /,"")}.`;
+}
+function renderAll(){ renderHead(); renderDay(); renderPlan(); renderBooks(); renderPeriods(); renderCal(); renderSettings(); }
+
+// ---- navegação
+const VIEWS=["hoje","plano","livros","periodos","ajustes"];
+function route(){ const h=location.hash.slice(1); const v=VIEWS.includes(h)?h:"hoje";
+ VIEWS.forEach(x=>$("v-"+x).classList.toggle("on",x===v));
+ document.querySelectorAll("nav a").forEach(a=>{ if(a.dataset.v===v) a.setAttribute("aria-current","page"); else a.removeAttribute("aria-current"); }); }
+function openDay(n){ cur=Math.max(1,Math.min(N,n)); renderHead(); renderDay(); if(location.hash!=="#hoje") location.hash="hoje"; else route(); scrollTo({top:0}); }
+addEventListener("hashchange",route);
+
+$("prev").onclick=()=>{cur=Math.max(1,cur-1);renderHead();renderDay()};
+$("next").onclick=()=>{cur=Math.min(N,cur+1);renderHead();renderDay()};
+$("gonext").onclick=()=>openDay(firstUnread());
+$("dmark").onclick=()=>toggleDay(cur);
+$("dblocks").onclick=e=>{ const b=e.target.closest("[data-seg]"); if(b) toggleSeg(cur,+b.dataset.seg); };
+document.addEventListener("click",e=>{
+ const t=e.target;
+ const o=t.closest("[data-open]"); if(o){ openDay(+o.dataset.open); return; }
+ const d=t.closest("[data-day]"); if(d){ toggleDay(+d.dataset.day); return; }
+ const p=t.closest("[data-per]"); if(p){ for(let n=1;n<=N;n++) if(perOfDay(n)[0]===+p.dataset.per){ openDay(n); break; } return; }
+ const bk=t.closest("[data-book]"); if(bk){ const b=+bk.dataset.book; openBooks.has(b)?openBooks.delete(b):openBooks.add(b); renderBooks(); document.querySelector(`[data-book="${b}"]`)?.focus(); return; }
+ const ch=t.closest("[data-ch]"); if(ch){ const [b,c]=ch.dataset.ch.split(":").map(Number); setChapters([[b,c]],!has(b,c)); document.querySelector(`[data-ch="${b}:${c}"]`)?.focus(); return; }
+ const ba=t.closest("[data-ball]"); if(ba){ const b=+ba.dataset.ball; setChapters(chOfRange(b,1,B[b][3]), bookStat(b).st!==2); return; }
+ const bf=t.closest("[data-bf]"); if(bf){ bookFilter=bf.dataset.bf; renderBooks(); }
+});
+document.addEventListener("keydown",e=>{ if(!$("v-hoje").classList.contains("on")||/INPUT|TEXTAREA|SELECT/.test(e.target.tagName)) return;
+ if(e.key==="ArrowLeft") $("prev").click(); if(e.key==="ArrowRight") $("next").click(); });
+$("q").oninput=renderPlan;
+$("pclose").onclick=()=>foldAll("plist",false);
+$("popen").onclick=()=>foldAll("plist",true);
+$("hide").onclick=()=>{hideRead=!hideRead;$("hide").setAttribute("aria-pressed",hideRead);$("hide").textContent=hideRead?"Mostrar todas":"Ocultar lidas";renderPlan()};
+$("jump").onclick=()=>{ const r=document.querySelector(`#plist [data-open="${firstUnread()}"]`); const d=r?.closest("details"); if(d) d.open=true; r?.scrollIntoView({block:"center"}); r?.focus(); };
+$("start").onchange=e=>{ if(e.target.value) setCfg("start",e.target.value); };
+$("ver").onchange=e=>setCfg("ver",e.target.value);
+$("wk").onchange=e=>setCfg("wk",e.target.value);
+$("copy").onclick=async()=>{ const txt=JSON.stringify({cfg:S.cfg,r:S.r}); try{ await navigator.clipboard.writeText(txt); $("copy").textContent="Copiado!"; }catch(e){ $("imp").value=txt; $("copy").textContent="Copie o texto do campo abaixo"; } setTimeout(()=>$("copy").textContent="Copiar backup",2500); };
+$("doimp").onclick=()=>{ try{ const j=JSON.parse($("imp").value); if(!j||typeof j.r!=="object") throw 0;
+  const old=Object.keys(S.r); S.r={};
+  for(const k in j.r){ const b=+k; if(b>=0&&b<66&&Array.isArray(j.r[k])){ const a=j.r[k].filter(c=>Number.isInteger(c)&&c>=1&&c<=B[b][3]); if(a.length) S.r[b]=[...new Set(a)].sort((x,y)=>x-y); } }
+  if(j.cfg) S.cfg=Object.assign(S.cfg,{start:String(j.cfg.start||S.cfg.start),ver:String(j.cfg.ver||S.cfg.ver),wk:j.cfg.wk==="5"?"5":"7"});
+  new Set([...old,...Object.keys(S.r)]).forEach(b=>mark("b"+b)); mark("cfg"); buildPlan();
+  $("impmsg").textContent="Backup restaurado."; $("imp").value=""; renderAll(); }catch(e){ $("impmsg").textContent="Esse texto não é um backup válido."; } };
+let resetArm=0;
+$("reset").onclick=()=>{ if(Date.now()-resetArm>4000){ resetArm=Date.now(); $("reset").textContent="Toque de novo para confirmar"; setTimeout(()=>$("reset").textContent="Zerar progresso",4000); return; }
+ const old=Object.keys(S.r); S.r={}; old.forEach(b=>mark("b"+b)); renderAll(); $("reset").textContent="Progresso zerado"; };
+// ---- leituras do calendário (datas fixas, Páscoa calculada e festas pelo calendário judaico)
+const DAY=864e5;
+function easter(y){ const a=y%19,b=Math.floor(y/100),c=y%100,d=Math.floor(b/4),e=b%4,f=Math.floor((b+8)/25),g=Math.floor((b-f+1)/3),h=(19*a+b-d-g+15)%30,i=Math.floor(c/4),k=c%4,l=(32+2*e+2*i-h-k)%7,m=Math.floor((a+11*h+22*l)/451),x=h+l-7*m+114; return Date.UTC(y,Math.floor(x/31)-1,x%31+1); }
+let hebFmt=null; try{ hebFmt=new Intl.DateTimeFormat("en-u-ca-hebrew",{day:"numeric",month:"long",timeZone:"UTC"}); }catch(e){}
+const hebCache={};
+function heb(t){ if(!hebFmt) return null; if(hebCache[t]) return hebCache[t]; try{ const p=hebFmt.formatToParts(new Date(t)); return hebCache[t]={d:+p.find(x=>x.type==="day").value,m:p.find(x=>x.type==="month").value}; }catch(e){ return null; } }
+const HEB={"Nisan:15":"pessach","Sivan:6":"shavuot","Tishri:1":"trombetas","Tishri:10":"expiacao","Tishri:15":"tabernaculos","Kislev:25":"hanuca","Adar:14":"purim","Adar II:14":"purim"};
+const EASTER={"-7":"ramos","-3":"quinta","-2":"sexta","-1":"sabado","0":"pascoa","39":"ascensao","49":"pentecostes"};
+// janela: [dias antes, dias depois] da data em que a festa cai
+const WIN={anonovo:[-1,1],epifania:[0,0],ramos:[0,0],quinta:[0,0],sexta:[0,0],sabado:[0,0],pascoa:[0,6],ascensao:[0,0],pentecostes:[-1,1],reforma:[0,0],biblia:[0,6],advento1:[0,6],advento2:[0,6],advento3:[0,6],advento4:[0,3],natal:[-1,1],pessach:[-1,7],shavuot:[-1,1],trombetas:[-1,1],expiacao:[-1,0],tabernaculos:[-1,7],hanuca:[0,7],purim:[-1,1]};
+function anchors(t){
+ const d=new Date(t), y=d.getUTCFullYear(), mo=d.getUTCMonth()+1, da=d.getUTCDate(), wd=d.getUTCDay(), out=[];
+ if(mo===1&&da===1) out.push("anonovo"); if(mo===1&&da===6) out.push("epifania");
+ if(mo===10&&da===31) out.push("reforma"); if(mo===12&&da===25) out.push("natal");
+ if(mo===12&&wd===0&&da>=8&&da<=14) out.push("biblia");
+ const ev=EASTER[Math.round((t-easter(y))/DAY)]; if(ev) out.push(ev);
+ const xmas=Date.UTC(y,11,25), adv4=xmas-(new Date(xmas).getUTCDay()||7)*DAY;
+ for(let k=1;k<=4;k++) if(t===adv4-(4-k)*7*DAY) out.push("advento"+k);
+ const h=heb(t); if(h&&HEB[h.m+":"+h.d]) out.push(HEB[h.m+":"+h.d]);
+ return out;
+}
+function seasonNow(){
+ const t=todayUTC(), act=[], soon=[];
+ for(let o=-8;o<=21;o++) anchors(t+o*DAY).forEach(id=>{ const w=WIN[id]; if(-o>=w[0]&&-o<=w[1]) act.push({id,o}); else if(o>0&&!soon.some(s=>s.id===id)) soon.push({id,o}); });
+ return {act:act.filter((a,i)=>act.findIndex(b=>b.id===a.id)===i), soon:soon.filter(s=>!act.some(a=>a.id===s.id))};
+}
+const whenTxt = o=>o===0?"hoje":o===1?"amanhã":o===-1?"foi ontem":o<0?"há "+(-o)+" dias":"em "+o+" dias";
+const chipsR = refs=>`<div class="chips">${refs.map(r=>`<a class="chip" href="${linkR(r)}" target="_blank" rel="noopener">${esc(rTxt(r))} ↗</a>`).join("")}</div>`;
+function seasonHTML(){
+ const {act,soon}=seasonNow(); const SE=PLAN.seasons;
+ if(!act.length&&!soon.length) return "";
+ const head=act.map(a=>{ const s=SE[a.id]; return det("sea:"+a.id,true,`<div class="k">Para esta época do ano · ${a.o===0?"hoje":esc(fmtUTC(todayUTC()+a.o*DAY))}</div><h3>${esc(s[0])}</h3>`,`<p>${esc(s[1])}</p>${chipsR(s[2])}`,"sea"); }).join("");
+ const nx=soon.slice(0,2).map(s=>esc(SE[s.id][0])+" "+whenTxt(s.o)).join(" · ");
+ return head || (nx?`<div class="sea"><div class="k">Para esta época do ano</div><p class="soon" style="margin:0">Em breve: ${nx}. Veja as leituras em Períodos e calendário.</p></div>`:"")+"";
+}
+const fmtUTC = t=>{const d=new Date(t);return SEM[d.getUTCDay()]+", "+d.getUTCDate()+" "+MES[d.getUTCMonth()]};
+let calCache=null;
+function renderCal(){
+ if(!calCache){ const t=todayUTC(), next={}; for(let o=-1;o<=400&&Object.keys(next).length<Object.keys(PLAN.seasons).length;o++) anchors(t+o*DAY).forEach(id=>{ if(!(id in next)&&o>=-WIN[id][1]) next[id]=o; }); calCache=next; }
+ const ids=Object.keys(PLAN.seasons).filter(id=>id in calCache).sort((a,b)=>calCache[a]-calCache[b]);
+ $("cal").innerHTML=ids.map(id=>{ const s=PLAN.seasons[id], o=calCache[id], t=todayUTC()+o*DAY, d=new Date(t);
+  return `<div class="calr"><span class="when">${d.getUTCDate()} ${MES[d.getUTCMonth()]} ${d.getUTCFullYear()} · ${whenTxt(o)}</span><b>${esc(s[0])}</b><span class="hint">${esc(s[1])}</span>${chipsR(s[2])}</div>`; }).join("")+(hebFmt?"":`<p class="hint">Este navegador não calcula o calendário judaico; as festas judaicas não aparecem.</p>`);
+}
+
+// ---- aparência: tema e tamanho da letra (por aparelho)
+const root=document.documentElement;
+let DISP={theme:"auto",fs:1}; try{ DISP=Object.assign(DISP,JSON.parse(localStorage.getItem("biblia-crono-disp")||"{}")); }catch(e){}
+let hostTheme=root.getAttribute("data-theme");
+function applyDisp(){
+ const want=DISP.theme==="auto"?hostTheme:DISP.theme;
+ if(want) { if(root.getAttribute("data-theme")!==want) root.setAttribute("data-theme",want); } else root.removeAttribute("data-theme");
+ root.style.setProperty("--fs",DISP.fs);
+ document.querySelectorAll("[data-th]").forEach(b=>b.setAttribute("aria-pressed",b.dataset.th===DISP.theme));
+ $("fval").textContent=Math.round(DISP.fs*100)+"%";
+}
+new MutationObserver(()=>{ const v=root.getAttribute("data-theme"); const want=DISP.theme==="auto"?hostTheme:DISP.theme; if(v!==want){ if(DISP.theme==="auto") hostTheme=v; else applyDisp(); } }).observe(root,{attributes:true,attributeFilter:["data-theme"]});
+const saveDisp=()=>{ try{localStorage.setItem("biblia-crono-disp",JSON.stringify(DISP))}catch(e){} applyDisp(); };
+document.querySelectorAll("[data-th]").forEach(b=>b.onclick=()=>{ DISP.theme=b.dataset.th; saveDisp(); });
+$("fminus").onclick=()=>{ DISP.fs=Math.max(.85,Math.round((DISP.fs-.1)*100)/100); saveDisp(); };
+$("fplus").onclick=()=>{ DISP.fs=Math.min(1.6,Math.round((DISP.fs+.1)*100)/100); saveDisp(); };
+$("aa").onclick=e=>{ e.stopPropagation(); const on=!$("disp").classList.contains("on"); $("disp").classList.toggle("on",on); $("aa").setAttribute("aria-expanded",on); };
+document.addEventListener("click",e=>{ if($("disp").classList.contains("on")&&!e.target.closest("#disp,#aa")){ $("disp").classList.remove("on"); $("aa").setAttribute("aria-expanded",false); } });
+document.addEventListener("keydown",e=>{ if(e.key==="Escape"&&$("disp").classList.contains("on")){ $("disp").classList.remove("on"); $("aa").setAttribute("aria-expanded",false); $("aa").focus(); } });
+applyDisp();
+
+function setSync(t){ $("sync").textContent=t; $("syncinfo").textContent=t; }
+
+// ---- inicia
+{ const td=dayOfToday(); cur = td>=1&&td<=N ? (isDone(td)?firstUnread():td) : firstUnread(); }
+document.querySelectorAll("#v-periodos > details[data-k]").forEach(d=>d.open=isOpen(d.dataset.k,true));
+route(); renderAll();
+
+if(OFFLINE){ setSync("Tudo fica salvo neste aparelho e funciona sem internet. Para passar o progresso a outro aparelho, use Copiar backup e Restaurar, em Ajustes."); }
+else {
+ setSync("Salvo neste aparelho. Conectando à nuvem…");
+ (async()=>{
+  const cl=window.claude;
+  const db=cl&&await cl.use("db"), user=cl&&await cl.use("user");
+  const id=user&&await user.id();
+  if(!db||!id){ setSync("Salvo só neste aparelho (abra pelo seu link do claude.ai, com sua conta, para sincronizar)."); return; }
+  col=db.collection("data/users/"+id);
+  const t=setTimeout(()=>setSync("Sem conexão com a nuvem agora: as marcações ficam neste aparelho e sobem quando a conexão voltar."),10000);
+  col.onSnapshot(snap=>{
+   if(snap.metadata.fromCache){ if(!snap.empty) applyRemote(snap); return; }
+   clearTimeout(t);
+   if(!live){ live=true;
+    if(snap.empty){ Object.keys(S.r).forEach(b=>S.dirty["b"+b]=1); S.dirty.cfg=1; saveLocal(); }
+   }
+   applyRemote(snap); flushAll();
+   setSync("Sincronizado com sua conta: celular e PC mostram o mesmo progresso. Sem internet, as marcações ficam guardadas e sobem depois.");
+  }, err=>{ clearTimeout(t); setSync("A sincronização parou ("+err.code+"); o progresso continua salvo neste aparelho."); });
+ })();
+}
+function applyRemote(snap){
+ const r={}; let cfg=null;
+ snap.docs.forEach(x=>{ const v=x.data()||{}; if(x.id==="cfg") cfg=v; else if(/^b\d+$/.test(x.id)){ const b=+x.id.slice(1); if(b>=0&&b<66&&Array.isArray(v.c)) r[b]=v.c.filter(c=>Number.isInteger(c)&&c>=1&&c<=B[b][3]); } });
+ // o que ainda não subiu para a nuvem vale a versão deste aparelho
+ for(const id in S.dirty){ if(id==="cfg") cfg=null; else { const b=+id.slice(1); if(S.r[b]) r[b]=S.r[b]; else delete r[b]; } }
+ S.r=r;
+ if(cfg){ const wk=cfg.wk==="5"?"5":"7"; S.cfg=Object.assign(S.cfg,{start:typeof cfg.start==="string"?cfg.start:S.cfg.start,ver:typeof cfg.ver==="string"?cfg.ver:S.cfg.ver,wk}); buildPlan(); cur=Math.min(cur,N); }
+ saveLocal(); renderAll();
+}
+}
+</script>
+__PWA_SCRIPT__
+</body>
+</html>
