@@ -439,7 +439,7 @@ js = json.dumps(out, ensure_ascii=False, separators=(",", ":")).replace("<", "\\
 tpl = (ROOT / "app.html").read_text(encoding="utf-8")
 
 def page(offline, pwa):
-    h = tpl.replace("__PLAN__", js).replace("__OFFLINE__", "true" if offline else "false")
+    h = tpl.replace("__PLAN__", js).replace("__OFFLINE__", "true" if offline else "false").replace("__PWA__", "true" if pwa else "false")
     if pwa:
         h = h.replace("__VPFIT__", ", viewport-fit=cover").replace("__PWA_HEAD__", PWA_HEAD).replace("__PWA_SCRIPT__", PWA_SCRIPT)
     else:
@@ -468,7 +468,6 @@ PWA_SCRIPT = """<script>
 </script>"""
 
 (ROOT / "index.html").write_text(page(False, False), encoding="utf-8")
-(ROOT / "biblia-cronologica-offline.html").write_text(page(True, False), encoding="utf-8")
 
 # site para o GitHub Pages (pasta docs/)
 import hashlib, subprocess
@@ -492,3 +491,40 @@ if not (docs / "icons" / "icon-512.png").exists():
     subprocess.run([sys.executable, str(ROOT / "make_icons.py"), str(docs / "icons")], check=True)
 (docs / ".nojekyll").write_text("", encoding="utf-8")
 print("ok", len(js), "bytes de dados; site em docs/ (versão", ver + ")")
+
+# ---- textos bíblicos para leitura offline (eBible.org) ----
+VERSIONS = [
+    ("blivre", "porbr2018", "Bíblia Livre"),
+    ("bpm", "porbrbsl", "Bíblia Portuguesa Mundial"),
+    ("nbv", "poronbv", "Nova Bíblia Viva"),
+]
+ALIAS = {"SOL": "SNG", "EZE": "EZK", "JOE": "JOL", "NAH": "NAM", "MAR": "MRK", "JOH": "JHN", "PHI": "PHP", "JAM": "JAS", "1JO": "1JN", "2JO": "2JN", "3JO": "3JN"}
+USFM = {b[3]: i for i, b in enumerate(BOOKS)}
+import zipfile, urllib.request
+eb = ROOT / "dl" / "ebible"
+for key, eid, name in VERSIONS:
+    z = eb / f"{eid}_vpl.zip"
+    if not z.exists():
+        eb.mkdir(parents=True, exist_ok=True)
+        req = urllib.request.Request(f"https://ebible.org/Scriptures/{eid}_vpl.zip", headers={"User-Agent": "Mozilla/5.0"})
+        z.write_bytes(urllib.request.urlopen(req).read())
+    text = zipfile.ZipFile(z).read(f"{eid}_vpl.txt").decode("utf-8-sig")
+    books = [dict() for _ in BOOKS]
+    for line in text.splitlines():
+        m = re.match(r"(\w{3}) (\d+):(\d+) (.*)", line)
+        if not m: continue
+        code = ALIAS.get(m.group(1), m.group(1))
+        if code not in USFM: continue  # deuterocanônicos ficam de fora
+        t = m.group(4).replace("}", "")
+        t = re.sub(r"\s+([\]),.;:!?”])", r"\1", t)           # espaço antes de pontuação
+        t = re.sub(r"\[\s*([^\]]*?)\s*\]", r"[\1]", t)        # [palavra acrescentada]
+        t = re.sub(r"\s{2,}", " ", t).strip()
+        ch = books[USFM[code]].setdefault(int(m.group(2)), {})
+        v = int(m.group(3))
+        ch[v] = (ch[v] + " " + t) if v in ch else t
+    out = docs / "biblia" / key
+    out.mkdir(parents=True, exist_ok=True)
+    for i, bk in enumerate(books):
+        chs = [[bk.get(c, {}).get(v, "") for v in range(1, max(bk.get(c, {0: 0})) + 1)] for c in range(1, max(bk) + 1)]
+        (out / f"{i}.json").write_text(json.dumps(chs, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
+    print(name, sum(len(v) for bk in books for v in bk.values()), "versículos;", sum(1 for bk in books for ch in bk.values() for k in range(1, max(ch)+1) if k not in ch), "faltando")

@@ -226,6 +226,32 @@ h2.sec{font-size:1.5rem}
 .btns{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
 .warn{border-color:color-mix(in srgb,var(--acc) 50%,transparent);color:var(--acc)}
 
+/* ---------- leitor ---------- */
+.rd{position:fixed;inset:0;z-index:25;background:var(--bg);display:flex;flex-direction:column}
+.rd[hidden]{display:none}
+.rdwrap{max-width:46rem;margin:0 auto;padding:0 clamp(14px,4vw,24px)}
+.rdbar{background:var(--surface);border-bottom:1px solid var(--line);padding:calc(8px + env(safe-area-inset-top)) 0 8px}
+.rdbar .rdwrap:first-child{display:flex;align-items:center;gap:10px}
+.rdbar h2{flex:1;font-size:clamp(1.15rem,3.5vw,1.5rem);text-align:center}
+.rdbar .aa{color:var(--ink);border-color:var(--line);background:var(--surface2)}
+.rdver{margin:8px 0 0}
+.rdvname{font-size:.78rem;color:var(--mute);text-align:center;margin-top:4px}
+.rdver button{font-size:.8rem;min-height:38px;padding:0 4px}
+.rdbody{flex:1;overflow:auto;-webkit-overflow-scrolling:touch;padding:18px 0 calc(28px + env(safe-area-inset-bottom))}
+.rdtext{font:1.15rem/1.85 Literata,Georgia,serif;color:var(--ink)}
+.rdch{font-size:1.45rem;margin:18px 0 10px;color:var(--pri-text)}
+.rdch:first-child{margin-top:0}
+.vs{margin:0 0 .35em}
+.vs sup{font:600 .62em Inter,sans-serif;color:var(--mute);margin-right:.35em;vertical-align:.45em}
+.vs i{color:color-mix(in srgb,var(--ink) 75%,var(--mute))}
+.rdfoot{margin-top:26px;padding-top:6px;border-top:1px solid var(--line)}
+.rdnav{justify-content:space-between;margin-top:10px}
+.okc{color:var(--pri-text);font-weight:600}
+.txl{list-style:none;padding:0;margin:8px 0;display:grid;gap:8px}
+.txl li{background:var(--surface2);border-radius:12px;padding:10px 12px;font-weight:400}
+button.read{cursor:pointer}
+button.chip{cursor:pointer}
+
 /* ---------- tópicos recolhíveis ---------- */
 details.fold>summary{list-style:none;cursor:pointer;display:flex;align-items:center;gap:10px;min-height:48px;padding:8px 0}
 details.fold>summary::-webkit-details-marker{display:none}
@@ -258,6 +284,19 @@ details.fold>summary:hover::after{border-color:var(--pri)}
  <div class="fsz"><button id="fminus" aria-label="Diminuir letra">A−</button><output id="fval">100%</output><button id="fplus" aria-label="Aumentar letra">A+</button></div>
  <p class="prev">No princípio era o Verbo, e o Verbo estava com Deus.</p>
  <p class="hint">Vale só para este aparelho: o celular e o PC podem ter letras diferentes.</p>
+</div>
+<div class="rd" id="rd" hidden role="dialog" aria-modal="true" aria-labelledby="rdtitle">
+ <div class="rdbar"><div class="rdwrap">
+  <button class="iconb" data-rdclose aria-label="Fechar leitura">✕</button>
+  <h2 id="rdtitle">Leitura</h2>
+  <button class="aa" data-rdaa aria-label="Aparência: tema e tamanho da letra">Aa</button>
+ </div><div class="rdwrap"><div class="seg rdver" id="rdver"></div><div class="rdvname" id="rdvname"></div></div></div>
+ <div class="rdbody" id="rdbody"><div class="rdwrap">
+  <div id="rdtext" class="rdtext"></div>
+  <div id="rdfoot" class="rdfoot"></div>
+  <p class="note" id="rdlic"></p>
+  <p class="note"><a id="rdext" href="#" target="_blank" rel="noopener">Abrir este trecho no bible.com (outras versões) ↗</a></p>
+ </div></div>
 </div>
 <nav><div class="wrap">
  <a href="#hoje" data-v="hoje"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 5a2 2 0 0 1 2-2h13v16H6a2 2 0 0 0-2 2z"/><path d="M4 21V5"/></svg><span class="l">Leitura do dia</span><span class="s">Hoje</span></a>
@@ -324,9 +363,15 @@ details.fold>summary:hover::after{border-color:var(--pri)}
     <span class="hint" id="wkinfo"></span>
     <span class="hint">As marcações são guardadas por capítulo: trocar o ritmo não perde nada.</span>
    </label>
-   <label>Versão da Bíblia para o botão “Ler”
+   <div>
+    <strong>Bíblias para ler no app</strong>
+    <p class="hint">O botão “Ler” abre o texto aqui mesmo. No app instalado, as três versões ficam guardadas no aparelho e funcionam sem internet. Você troca de versão no alto da tela de leitura.</p>
+    <ul class="txl" id="txstat"></ul>
+    <div class="btns"><button class="pill" id="txget">Guardar no aparelho agora</button></div>
+   </div>
+   <label>Outras versões (bible.com, precisa de internet)
     <select id="ver"></select>
-    <span class="hint">Os links abrem o capítulo no site bible.com (YouVersion).</span>
+    <span class="hint">Dentro da tela de leitura há um link para abrir o mesmo trecho no bible.com, nesta versão (NVI, ARA, ARC, NAA ou NVT).</span>
    </label>
    <div>
     <strong>Instalar como aplicativo</strong>
@@ -362,6 +407,7 @@ details.fold>summary:hover::after{border-color:var(--pri)}
 <script>
 const PLAN = __PLAN__;
 const OFFLINE = __OFFLINE__;
+const PWA = __PWA__;
 </script>
 <script>
 {
@@ -554,7 +600,7 @@ function setChapters(list,on){ // list: [[livro,cap],...]
 const chOfRange = (b,c1,c2)=>{const l=[];for(let c=c1;c<=c2;c++)l.push([b,c]);return l};
 function toggleSeg(n,i){ const s=segs(n)[i]; setChapters(chOfRange(s[0],s[1],s[2]), rangeState(s[0],s[1],s[2])!==2); }
 function toggleDay(n){ const on=!isDone(n); setChapters(segs(n).flatMap(s=>chOfRange(s[0],s[1],s[2])),on); }
-function setCfg(k,v){ S.cfg[k]=v; mark("cfg"); if(k!=="ver"){ buildPlan(); cur=Math.min(cur,N); } renderAll(); }
+function setCfg(k,v){ S.cfg[k]=v; mark("cfg"); if(k!=="ver"&&k!=="tv"){ buildPlan(); cur=Math.min(cur,N); } renderAll(); }
 
 // ---- tópicos recolhíveis (estado guardado por aparelho)
 let FOLD={}, foldUser=0; try{ FOLD=JSON.parse(localStorage.getItem("biblia-crono-fold2")||"{}"); }catch(e){}
@@ -590,7 +636,7 @@ function renderDay(){
  const groups=[]; sg.forEach((s,i)=>{ const g=groups[groups.length-1]; if(g&&g.b===s[3]) g.it.push([s,i]); else groups.push({b:s[3],it:[[s,i]]}); });
  $("dblocks").innerHTML=groups.map(g=>{ const bl=BL[g.b], p=PER[PI[bl.p]];
   return det("blk:"+g.b,true,`<h3>${esc(bl.l)}</h3><div class="meta"><b>${esc(bl.d)}</b> · ${esc(p.n)}</div>`,
-  g.it.map(([s,i])=>`<div class="psg${rangeState(s[0],s[1],s[2])===2?" on":""}">${chk(rangeState(s[0],s[1],s[2]),`data-seg="${i}"`,"Marcar "+refTxt(s[0],s[1],s[2])+" como lido")}<div class="ref">${esc(refTxt(s[0],s[1],s[2]))}<small>${s[4]} versículos</small></div><a class="read" href="${link(s[0],s[1])}" target="_blank" rel="noopener">Ler ↗</a></div>`).join(""),"blk"); }).join("");
+  g.it.map(([s,i])=>`<div class="psg${rangeState(s[0],s[1],s[2])===2?" on":""}">${chk(rangeState(s[0],s[1],s[2]),`data-seg="${i}"`,"Marcar "+refTxt(s[0],s[1],s[2])+" como lido")}<div class="ref">${esc(refTxt(s[0],s[1],s[2]))}<small>${s[4]} versículos</small></div><button class="read" data-rd="${s[0]}:${s[1]}:${s[2]}:0:0" data-rdn="${n}" data-rds="${i}">Ler</button></div>`).join(""),"blk"); }).join("");
  const dn=isDone(n);
  $("dmark").textContent=dn?"Lido ✓ (toque para desmarcar)":"Marcar leitura como feita";
  $("dmark").classList.toggle("done",dn);
@@ -604,7 +650,7 @@ function parHTML(n){
  const hit=PLAN.pars.filter(p=>p[2].some(touches));
  if(!hit.length) return "";
  const card=p=>det("par:"+p[0],p[3]!=="C",`<h4>${esc(p[0])}<span class="cnt">${p[2].length} textos</span></h4>`,`<p>${esc(p[1])}</p><div class="cols">${p[2].map(r=>{ const st=rangeState(r[0],r[1],r[2]), here=touches(r), dn=chDay[r[0]][r[1]];
-   return `<div class="pcol${here?" here":""}"><b>${esc(rTxt(r))}</b><span>${here?"nesta leitura":"leitura "+dn}${st===2?" · lido ✓":st===1?" · em parte":""}</span><div class="btns">${here?"":`<button class="mini" data-open="${dn}">Ir</button>`}<a class="mini" href="${linkR(r)}" target="_blank" rel="noopener">Ler ↗</a></div></div>`; }).join("")}</div>`,"parc"+(p[3]==="C"?" c":""));
+   return `<div class="pcol${here?" here":""}"><b>${esc(rTxt(r))}</b><span>${here?"nesta leitura":"leitura "+dn}${st===2?" · lido ✓":st===1?" · em parte":""}</span><div class="btns">${here?"":`<button class="mini" data-open="${dn}">Ir</button>`}<button class="mini" data-rd="${r.join(":")}">Ler</button></div></div>`; }).join("")}</div>`,"parc"+(p[3]==="C"?" c":""));
  const P=hit.filter(p=>p[3]!=="C"), C=hit.filter(p=>p[3]==="C");
  const books=new Set(); P.forEach(p=>p[2].forEach(r=>books.add(r[0])));
  const notes=[...new Set([...books].map(b=>BNOTE[b]).filter(Boolean))];
@@ -666,7 +712,9 @@ function renderAll(){ renderHead(); renderDay(); renderPlan(); renderBooks(); re
 
 // ---- navegação
 const VIEWS=["hoje","plano","livros","periodos","ajustes"];
-function route(){ const h=location.hash.slice(1); const v=VIEWS.includes(h)?h:"hoje";
+function route(){ const h=location.hash.slice(1);
+ if(h==="ler"){ rdShow(); return; } if(!$("rd").hidden){ RD=null; rdPushed=false; rdHide(); }
+ const v=VIEWS.includes(h)?h:"hoje";
  VIEWS.forEach(x=>$("v-"+x).classList.toggle("on",x===v));
  document.querySelectorAll("nav a").forEach(a=>{ if(a.dataset.v===v) a.setAttribute("aria-current","page"); else a.removeAttribute("aria-current"); }); }
 function openDay(n){ cur=Math.max(1,Math.min(N,n)); renderHead(); renderDay(); if(location.hash!=="#hoje") location.hash="hoje"; else route(); scrollTo({top:0}); }
@@ -679,6 +727,7 @@ $("dmark").onclick=()=>toggleDay(cur);
 $("dblocks").onclick=e=>{ const b=e.target.closest("[data-seg]"); if(b) toggleSeg(cur,+b.dataset.seg); };
 document.addEventListener("click",e=>{
  const t=e.target;
+ const rdb=t.closest("[data-rd]"); if(rdb){ openReader(rdb.dataset.rd.split(":").map(Number), rdb.dataset.rdn?{n:+rdb.dataset.rdn,i:+rdb.dataset.rds}:null); return; }
  const o=t.closest("[data-open]"); if(o){ openDay(+o.dataset.open); return; }
  const d=t.closest("[data-day]"); if(d){ toggleDay(+d.dataset.day); return; }
  const p=t.closest("[data-per]"); if(p){ for(let n=1;n<=N;n++) if(perOfDay(n)[0]===+p.dataset.per){ openDay(n); break; } return; }
@@ -734,7 +783,7 @@ function seasonNow(){
  return {act:act.filter((a,i)=>act.findIndex(b=>b.id===a.id)===i), soon:soon.filter(s=>!act.some(a=>a.id===s.id))};
 }
 const whenTxt = o=>o===0?"hoje":o===1?"amanhã":o===-1?"foi ontem":o<0?"há "+(-o)+" dias":"em "+o+" dias";
-const chipsR = refs=>`<div class="chips">${refs.map(r=>`<a class="chip" href="${linkR(r)}" target="_blank" rel="noopener">${esc(rTxt(r))} ↗</a>`).join("")}</div>`;
+const chipsR = refs=>`<div class="chips">${refs.map(r=>`<button class="chip" data-rd="${r.join(":")}">${esc(rTxt(r))}</button>`).join("")}</div>`;
 function seasonHTML(){
  const {act,soon}=seasonNow(); const SE=PLAN.seasons;
  if(!act.length&&!soon.length) return "";
@@ -772,12 +821,104 @@ document.addEventListener("click",e=>{ if($("disp").classList.contains("on")&&!e
 document.addEventListener("keydown",e=>{ if(e.key==="Escape"&&$("disp").classList.contains("on")){ $("disp").classList.remove("on"); $("aa").setAttribute("aria-expanded",false); $("aa").focus(); } });
 applyDisp();
 
+// ---- leitor de texto dentro do app (3 versões; no app instalado ficam guardadas para ler sem internet)
+const TXV = [
+ {k:"blivre",s:"Livre",n:"Bíblia Livre",d:"Revisão da Almeida de 1819, linguagem clássica",lic:"Bíblia Livre © 2018 Diego Santos, Mario Sérgio e Marco Teles. Licença Creative Commons Atribuição 3.0 Brasil. Palavras entre colchetes no original (acrescentadas pelos tradutores) aparecem em itálico."},
+ {k:"bpm",s:"Mundial",n:"Bíblia Portuguesa Mundial",d:"Tradução moderna, linguagem atual",lic:"Bíblia Portuguesa Mundial: domínio público (tradução ainda em revisão pelos autores)."},
+ {k:"nbv",s:"Nova Viva",n:"Nova Bíblia Viva",d:"Linguagem bem fácil e corrente",lic:"Biblica® Open Nova Bíblia Viva 2007 © 2007, 2010 Biblica, Inc. Licença Creative Commons Atribuição-CompartilhaIgual 4.0."}
+];
+const TXCACHE = "biblia-textos-v1";
+const txKey = ()=>TXV.some(v=>v.k===S.cfg.tv)?S.cfg.tv:"blivre";
+const txUrl = (k,b)=>new URL("biblia/"+k+"/"+b+".json",location.href).href;
+const TXMEM = {};
+async function getBook(k,b){
+ const id=k+"/"+b; if(TXMEM[id]) return TXMEM[id];
+ let r=null;
+ try{ if("caches" in self) r=await caches.match(txUrl(k,b)); }catch(e){}
+ if(!r) r=await fetch(txUrl(k,b));
+ if(!r.ok) throw new Error(r.status);
+ return TXMEM[id]=await r.json();
+}
+const vtxt = t=>esc(t).replace(/\[([^\]]*)\]/g,"<i>$1</i>");
+let RD=null, rdPushed=false;
+function openReader(r,ctx){
+ RD={r,ctx};
+ if(location.hash!=="#ler"){ rdPushed=true; location.hash="ler"; } else rdShow();
+}
+function closeReader(){ if(rdPushed){ rdPushed=false; history.back(); } else { RD=null; rdHide(); location.replace("#hoje"); } }
+function rdHide(){ $("rd").hidden=true; document.body.style.overflow=""; }
+async function rdShow(){
+ if(!RD){ location.replace("#hoje"); return; }
+ const [b,c1,c2,v1,v2]=RD.r, k=txKey(), ver=TXV.find(v=>v.k===k);
+ $("rd").hidden=false; document.body.style.overflow="hidden";
+ $("rdtitle").textContent=rTxt(RD.r);
+ $("rdver").innerHTML=TXV.map(v=>`<button data-tv="${v.k}" aria-pressed="${v.k===k}" title="${esc(v.n)}">${esc(v.s)}</button>`).join("");
+ $("rdvname").textContent=ver.n+" · "+ver.d;
+ $("rdlic").textContent=ver.lic;
+ $("rdext").href=linkR(RD.r);
+ rdFoot();
+ $("rdtext").innerHTML=`<p class="hint">Carregando…</p>`; $("rdbody").scrollTop=0;
+ try{
+  const bk=await getBook(k,b); let h="";
+  for(let c=c1;c<=c2;c++){
+   const vs=bk[c-1]||[], a=(c===c1&&v1)?v1:1, z=(c===c2&&v2)?Math.min(v2,vs.length):vs.length;
+   h+=`<h3 class="rdch">${esc(B[b][3]===1?B[b][0]:B[b][0]+" "+c)}</h3>`;
+   for(let v=a;v<=z;v++) h+=`<p class="vs"><sup>${v}</sup>${vs[v-1]?vtxt(vs[v-1]):'<span class="hint">Versículo ausente nesta edição.</span>'}</p>`;
+  }
+  $("rdtext").innerHTML=h;
+ }catch(e){
+  $("rdtext").innerHTML=`<p>Não foi possível carregar o texto agora${navigator.onLine===false?" (sem internet e esta versão ainda não foi guardada no aparelho)":""}.</p><p><a class="chip" href="${linkR(RD.r)}" target="_blank" rel="noopener">Abrir no bible.com ↗</a></p>`;
+ }
+}
+function rdFoot(){
+ const f=$("rdfoot"); if(!RD||!RD.ctx){ f.innerHTML=`<button class="big done" data-rdclose>Fechar</button>`; return; }
+ const {n,i}=RD.ctx, s=segs(n)[i], st=rangeState(s[0],s[1],s[2]);
+ const last=i>=segs(n).length-1;
+ f.innerHTML=`<button class="big${st===2?" done":""}" data-rdmark>${st===2?"Lido ✓ (toque para desmarcar)":"Marcar "+esc(refTxt(s[0],s[1],s[2]))+" como lido"}</button>`+
+  `<div class="btns rdnav"><button class="pill" data-rdclose>Voltar à leitura do dia</button><button class="pill" data-rdnext>${last?(n<N?"Próxima leitura ›":"Fim do plano"):"Próximo trecho ›"}</button></div>`;
+}
+function rdNext(){
+ if(!RD||!RD.ctx) return; let {n,i}=RD.ctx;
+ if(i<segs(n).length-1) i++; else if(n<N){ n++; i=0; cur=n; renderHead(); renderDay(); } else return;
+ const s=segs(n)[i]; RD={r:[s[0],s[1],s[2],0,0],ctx:{n,i}}; rdShow();
+}
+$("rd").addEventListener("click",e=>{
+ const t=e.target;
+ if(t.closest("[data-rdclose]")) return closeReader();
+ if(t.closest("[data-rdnext]")) return rdNext();
+ if(t.closest("[data-rdaa]")){ e.stopPropagation(); $("aa").click(); return; }
+ if(t.closest("[data-rdmark]")){ toggleSeg(RD.ctx.n,RD.ctx.i); rdFoot(); return; }
+ const tv=t.closest("[data-tv]"); if(tv){ setCfg("tv",tv.dataset.tv); rdShow(); }
+});
+document.addEventListener("keydown",e=>{ if(e.key==="Escape"&&!$("rd").hidden) closeReader(); });
+
+// ---- versões guardadas no aparelho
+let txBusy=false;
+async function txStatus(download){
+ const el=$("txstat");
+ if(!("caches" in self)){ el.innerHTML=TXV.map(v=>`<li><b>${esc(v.n)}</b> · lida pela internet</li>`).join(""); return; }
+ let c; try{ c=await caches.open(TXCACHE); }catch(e){ el.innerHTML=`<li>Este navegador não permite guardar os textos aqui; eles são lidos pela internet.</li>`; return; }
+ const have={}, miss=[];
+ for(const v of TXV){ have[v.k]=0; for(let b=0;b<66;b++){ if(await c.match(txUrl(v.k,b))) have[v.k]++; else miss.push([v.k,b]); } }
+ const draw=()=>{ el.innerHTML=TXV.map(v=>`<li><b>${esc(v.n)}</b> · ${esc(v.d)}<br><span class="${have[v.k]===66?"okc":"hint"}">${have[v.k]===66?"Guardada no aparelho ✓":have[v.k]+" de 66 livros guardados"}</span></li>`).join(""); };
+ draw();
+ if(!download||!miss.length||txBusy) return;
+ txBusy=true;
+ try{ await navigator.storage?.persist?.(); }catch(e){}
+ const work=async()=>{ while(miss.length){ const [k,b]=miss.shift(); try{ const r=await fetch(txUrl(k,b)); if(r.ok){ await c.put(txUrl(k,b),r); have[k]++; draw(); } }catch(e){ break; } } };
+ await Promise.all([work(),work(),work(),work()]);
+ txBusy=false; draw();
+}
+
 function setSync(t){ $("sync").textContent=t; $("syncinfo").textContent=t; }
 
 // ---- inicia
 { const td=dayOfToday(); cur = td>=1&&td<=N ? (isDone(td)?firstUnread():td) : firstUnread(); }
 document.querySelectorAll("#v-periodos > details[data-k]").forEach(d=>d.open=isOpen(d.dataset.k,true));
+if(location.hash==="#ler") location.replace("#hoje");
 route(); renderAll();
+$("txget").onclick=()=>txStatus(true);
+txStatus(PWA);
 
 if(OFFLINE){ setSync("Tudo fica salvo neste aparelho e funciona sem internet. Para passar o progresso a outro aparelho, use Copiar backup e Restaurar, em Ajustes."); }
 else {
