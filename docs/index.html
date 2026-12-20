@@ -385,8 +385,8 @@ details.fold>summary:hover::after{border-color:var(--pri)}
    </div>
    <div>
     <strong>Importar versão</strong>
-    <p class="hint">Escolha um arquivo de Bíblia que você tenha (JSON ou XML, nos formatos mais comuns). O texto fica guardado só neste aparelho, não é enviado a lugar nenhum e não sincroniza: em outro aparelho, importe de novo. Use apenas arquivos que você tem direito de usar.</p>
-    <label class="filel">Escolher arquivo<input type="file" id="impf" accept=".json,.xml,.txt,application/json,text/xml"></label>
+    <p class="hint">Escolha um arquivo de Bíblia que você tenha: um módulo do <b>MyBible</b> (arquivo .SQLite3), ou JSON/XML. O texto fica guardado só neste aparelho, não é enviado a lugar nenhum e não sincroniza: em outro aparelho, importe de novo. Use apenas arquivos que você tem direito de usar.</p>
+    <label class="filel">Escolher arquivo<input type="file" id="impf" accept=".SQLite3,.sqlite3,.sqlite,.json,.xml,.txt"></label>
     <div id="impv"></div>
    </div>
    <label>Outras versões (bible.com, precisa de internet)
@@ -979,13 +979,39 @@ function parseXML(txt){
   return books.map(b=>b&&Array.from(b,ch=>Array.from(ch||[],x=>x||""))); }
  throw new Error("formato");
 }
+// módulos do MyBible (.SQLite3): tabela verses(book_number, chapter, verse, text)
+const MBN=[10,20,30,40,50,60,70,80,90,100,110,120,130,140,150,160,190,220,230,240,250,260,290,300,310,330,340,350,360,370,380,390,400,410,420,430,440,450,460,470,480,490,500,510,520,530,540,550,560,570,580,590,600,610,620,630,640,650,660,670,680,690,700,710,720,730];
+let SQLP=null;
+function loadSql(){ return SQLP=SQLP||new Promise((ok,no)=>{ const sc=document.createElement("script"); sc.src="vendor/sql-wasm.js"; sc.onload=()=>initSqlJs({locateFile:f=>"vendor/"+f}).then(ok,no); sc.onerror=()=>no(new Error("sqljs")); document.head.appendChild(sc); }); }
+const mbClean=t=>clean(String(t??"").replace(/<(S|f|n|m)>[\s\S]*?<\/\1>/gi,"").replace(/<i>([\s\S]*?)<\/i>/gi,"[$1]").replace(/<(br|pb)\s*\/?>/gi," "));
+async function parseMyBible(buf){
+ const SQL=await loadSql(); const db=new SQL.Database(new Uint8Array(buf));
+ try{
+  const tabs=db.exec("SELECT name FROM sqlite_master WHERE type='table'")[0]?.values.flat().map(x=>String(x).toLowerCase())||[];
+  if(!tabs.includes("verses")) throw new Error("não é Bíblia");
+  // nomes dos livros, para módulos com numeração própria
+  const names={}; if(tabs.includes("books")) (db.exec("SELECT book_number,long_name,short_name FROM books")[0]?.values||[]).forEach(([n,l,sn])=>names[n]=[l,sn]);
+  const books=Array.from({length:66},()=>null);
+  const st=db.prepare("SELECT book_number,chapter,verse,text FROM verses ORDER BY book_number,chapter,verse");
+  while(st.step()){ const [bn,c,v,t]=st.get(); let bi=MBN.indexOf(+bn);
+   if(bi<0&&names[bn]) bi=bookIdx({name:names[bn][0],abbrev:names[bn][1]},0,0);
+   if(bi<0||c<1||v<1) continue;
+   (books[bi]=books[bi]||[]); (books[bi][c-1]=books[bi][c-1]||[])[v-1]=mbClean(t); }
+  st.free();
+  const info={}; if(tabs.includes("info")) (db.exec("SELECT name,value FROM info")[0]?.values||[]).forEach(([k,v])=>info[String(k).toLowerCase()]=v);
+  return {books:books.map(b=>b&&Array.from(b,ch=>Array.from(ch||[],x=>x||""))), meta:{n:info.description||info.detailed_info||""}};
+ } finally { db.close(); }
+}
 const KNOWN={NVI:"Nova Versão Internacional",NVT:"Nova Versão Transformadora",ARA:"Almeida Revista e Atualizada",ARC:"Almeida Revista e Corrigida",ACF:"Almeida Corrigida Fiel",NAA:"Nova Almeida Atualizada",NTLH:"Nova Tradução na Linguagem de Hoje",AS21:"Almeida Século 21",A21:"Almeida Século 21",KJA:"King James Atualizada",KJF:"King James Fiel",NBV:"Nova Bíblia Viva",TB:"Tradução Brasileira",AA:"Almeida Revisada Imprensa Bíblica",NVI2011:"Nova Versão Internacional",OL:"O Livro",VFL:"Versão Fácil de Ler"};
 let PEND=null;
 async function readImport(file){
  const msg=$("impv"); msg.innerHTML=`<p class="hint">Lendo o arquivo…</p>`; PEND=null;
  try{
-  const txt=await file.text(); let books, meta={};
-  if(/^\s*</.test(txt)) books=parseXML(txt);
+  const buf=await file.arrayBuffer(); let books, meta={};
+  const head=new TextDecoder().decode(new Uint8Array(buf,0,Math.min(16,buf.byteLength)));
+  const txt=head.startsWith("SQLite format 3")?"":new TextDecoder().decode(buf);
+  if(head.startsWith("SQLite format 3")){ const r=await parseMyBible(buf); books=r.books; meta=r.meta; }
+  else if(/^\s*</.test(txt)) books=parseXML(txt);
   else { const o=JSON.parse(txt.replace(/^\uFEFF/,"")); books=parseJSON(o); if(o&&!Array.isArray(o)) meta={s:o.abbreviation||o.abbrev||o.version||o.sigla,n:o.name||o.nome||o.title}; }
   const nb=books.filter(Boolean).length, nv=books.reduce((a,b)=>a+(b?b.reduce((x,c)=>x+c.filter(Boolean).length,0):0),0);
   if(nb<1||nv<100) throw new Error("vazio");
@@ -995,9 +1021,9 @@ async function readImport(file){
   msg.innerHTML=`<div class="imp"><p class="okc">Encontrei ${nb} de 66 livros e ${nv.toLocaleString("pt-BR")} versículos.</p>`+
    (s1?`<p class="hint">Gênesis 1.1: “${esc(s1.slice(0,120))}”</p>`:"")+(s2?`<p class="hint">João 3.16: “${esc(s2.slice(0,140))}”</p>`:"")+
    (nb<66?`<p class="hint">Atenção: faltam livros; eles vão aparecer como indisponíveis nesta versão.</p>`:"")+
-   `<label>Sigla (aparece na aba)<input id="imps" maxlength="12" value="${esc(guess)}"></label><label>Nome<input id="impn" maxlength="60" value="${esc(meta.n||KNOWN[guess]||guess)}"></label>`+
+   `<label>Sigla (aparece na aba)<input id="imps" maxlength="12" value="${esc(guess)}"></label><label>Nome<input id="impn" maxlength="60" value="${esc(meta.n||KNOWN[guess]||KNOWN[Object.keys(KNOWN).sort((x,y)=>y.length-x.length).find(k=>guess.startsWith(k))]||guess)}"></label>`+
    `<div class="btns"><button class="pill" id="impsave">Salvar no aparelho</button><button class="pill" id="impcancel">Cancelar</button></div></div>`;
- }catch(e){ msg.innerHTML=`<p class="warnt">Não reconheci este arquivo. O app aceita Bíblias em JSON (os formatos mais comuns no GitHub) e em XML (Zefania ou OSIS).</p>`; }
+ }catch(e){ msg.innerHTML=`<p class="warnt">Não reconheci este arquivo. O app aceita módulos de Bíblia do MyBible (.SQLite3), JSON e XML (Zefania ou OSIS). Comentários, dicionários e outros módulos que não são Bíblia não funcionam.</p>`; }
 }
 async function saveImport(){
  if(!PEND) return; const s=$("imps").value.trim()||"Importada", n=$("impn").value.trim()||s;

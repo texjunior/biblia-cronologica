@@ -1,6 +1,6 @@
 // Service worker: guarda o app no aparelho para abrir sem internet.
-const CACHE = "biblia-crono-984e6bcc54";
-const CORE = ["./", "./index.html", "./manifest.webmanifest", "./icons/icon-192.png", "./icons/icon-512.png", "./icons/apple-touch-icon.png", "./icons/favicon-48.png"];
+const CACHE = "biblia-crono-dda0a6bc1d";
+const CORE = ["./", "./index.html", "./manifest.webmanifest", "./icons/icon-192.png", "./icons/icon-512.png", "./icons/apple-touch-icon.png", "./icons/favicon-48.png", "./vendor/sql-wasm.js", "./vendor/sql-wasm.wasm"];
 
 self.addEventListener("install", e => {
   e.waitUntil(caches.open(CACHE).then(c => c.addAll(CORE)).then(() => self.skipWaiting()));
